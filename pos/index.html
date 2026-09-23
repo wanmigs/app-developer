@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pocket POS · Point of Sale & Receipt Generator</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="../favicon.png" />
+    <script>
+      // Applied before first paint to avoid a flash of the wrong theme.
+      try {
+        if (localStorage.getItem('pocket-pos-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="css/pos.css" />
+    <style id="print-page-style"></style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a href="#pos" class="brand">
+        <span class="brand-mark" aria-hidden="true">₱</span>
+        <span class="brand-name">Pocket POS</span>
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#pos" data-view="pos">Register</a>
+        <a href="#products" data-view="products">Products</a>
+        <a href="#designer" data-view="designer">Receipt Designer</a>
+        <a href="#transactions" data-view="transactions">Transactions</a>
+        <a href="#reports" data-view="reports">Reports</a>
+        <a href="#settings" data-view="settings">Settings</a>
+      </nav>
+      <button type="button" class="sync-status" id="sync-status" hidden></button>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- ============ Register ============ -->
+      <section class="view view-pos" data-view="pos">
+        <div class="pos-catalog panel">
+          <input
+            type="search"
+            id="product-search"
+            placeholder="Search name or scan SKU — press / to focus"
+            autocomplete="off"
+            aria-label="Search products"
+          />
+          <div class="chips" id="category-chips"></div>
+          <div class="product-grid" id="product-grid"></div>
+
+          <form class="custom-item" id="custom-item-form" autocomplete="off">
+            <h3>Quick add item</h3>
+            <div class="custom-item-fields">
+              <input name="name" placeholder="Item name" maxlength="80" required aria-label="Item name" />
+              <input name="price" type="number" min="0" step="0.01" placeholder="Unit price" required aria-label="Unit price" />
+              <input name="qty" type="number" min="0.001" step="any" value="1" required aria-label="Quantity" />
+              <button class="btn btn-secondary" type="submit">Add</button>
+            </div>
+            <label class="check"><input type="checkbox" name="save" /> Also save to products</label>
+          </form>
+        </div>
+
+        <aside class="pos-cart panel" aria-label="Current sale">
+          <div class="cart-head">
+            <h2>Current Sale</h2>
+            <button type="button" class="btn-link" id="cart-clear">Clear</button>
+          </div>
+          <ul class="cart-lines" id="cart-lines"></ul>
+
+          <div class="cart-adjust">
+            <div class="field-row">
+              <span>Discount</span>
+              <div class="input-group">
+                <select id="discount-type" aria-label="Discount type">
+                  <option value="percent">%</option>
+                  <option value="fixed">Amount</option>
+                </select>
+                <input id="discount-value" type="number" min="0" step="0.01" placeholder="0" aria-label="Discount value" />
+              </div>
+            </div>
+            <div class="field-row">
+              <span>Tax</span>
+              <div class="input-group">
+                <select id="tax-mode" aria-label="Tax mode">
+                  <option value="none">No tax</option>
+                  <option value="exclusive">Add on top</option>
+                  <option value="inclusive">Included in price</option>
+                </select>
+                <input id="tax-rate" type="number" min="0" max="100" step="0.01" aria-label="Tax rate" />
+                <span class="suffix">%</span>
+              </div>
+            </div>
+          </div>
+
+          <dl class="totals" id="cart-totals"></dl>
+
+          <div class="payment">
+            <div class="segmented" id="payment-methods" role="group" aria-label="Payment method">
+              <button type="button" data-method="cash">Cash</button>
+              <button type="button" data-method="card">Card</button>
+              <button type="button" data-method="ewallet">E-Wallet</button>
+              <button type="button" data-method="other">Other</button>
+            </div>
+            <div class="cash-fields" id="cash-fields">
+              <label>
+                Amount tendered <span class="hint">(blank = exact)</span>
+                <input id="tendered" type="number" min="0" step="0.01" inputmode="decimal" />
+              </label>
+              <div class="quick-cash" id="quick-cash"></div>
+              <div class="change">Change <strong id="change-due">—</strong></div>
+            </div>
+            <input id="customer-name" placeholder="Customer name (optional)" maxlength="80" aria-label="Customer name" />
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block btn-lg" id="complete-sale" disabled>
+            Complete Sale
+          </button>
+          <p class="hint center"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to complete</p>
+        </aside>
+      </section>
+
+      <!-- ============ Products ============ -->
+      <section class="view" data-view="products" hidden>
+        <div class="view-head">
+          <div>
+            <h1>Products</h1>
+            <p>Saved items appear on the register for one-tap selling.</p>
+          </div>
+        </div>
+        <div class="split">
+          <form class="panel form" id="product-form" autocomplete="off">
+            <h2 id="product-form-title">Add product</h2>
+            <input type="hidden" name="id" />
+            <label>Name <input name="name" required maxlength="80" /></label>
+            <div class="grid-2">
+              <label>Unit price <input name="price" type="number" min="0" step="0.01" required /></label>
+              <label>SKU / barcode <input name="sku" maxlength="40" /></label>
+            </div>
+            <div class="grid-2">
+              <label>Category <input name="category" list="category-list" maxlength="40" /></label>
+              <label>Stock <input name="stock" type="number" step="any" placeholder="Not tracked" /></label>
+            </div>
+            <datalist id="category-list"></datalist>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save product</button>
+              <button class="btn btn-ghost" type="button" id="product-form-cancel" hidden>Cancel</button>
+            </div>
+          </form>
+
+          <div class="panel">
+            <div class="table-toolbar">
+              <input type="search" id="product-filter" placeholder="Filter products" aria-label="Filter products" />
+              <span class="muted" id="product-count"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th class="num">Price</th>
+                    <th class="num">Stock</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="product-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Receipt Designer ============ -->
+      <section class="view" data-view="designer" hidden>
+        <div class="view-head">
+          <div>
+            <h1>Receipt Designer</h1>
+            <p>Changes save automatically and apply to every receipt, including reprints.</p>
+          </div>
+          <div class="view-actions">
+            <button type="button" class="btn btn-ghost" id="designer-reset">Reset layout</button>
+            <button type="button" class="btn btn-ghost" id="designer-image">Test image <span class="badge pending">Beta</span></button>
+            <button type="button" class="btn btn-secondary" id="designer-print">Test print / PDF</button>
+          </div>
+        </div>
+        <div class="designer">
+          <form class="panel form designer-controls" id="designer-form" autocomplete="off">
+            <fieldset>
+              <legend>Template</legend>
+              <div class="template-picker" id="template-picker"></div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Paper & type</legend>
+              <div class="grid-2">
+                <label>Paper
+                  <select name="paper">
+                    <option value="58">58 mm thermal</option>
+                    <option value="80">80 mm thermal</option>
+                    <option value="a4">A4 page</option>
+                  </select>
+                </label>
+                <label>Font
+                  <select name="font">
+                    <option value="mono">Monospace</option>
+                    <option value="sans">Sans-serif</option>
+                    <option value="serif">Serif</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>Font size <output data-for="fontSize"></output>
+                  <input type="range" name="fontSize" min="9" max="16" step="0.5" />
+                </label>
+                <label>Header alignment
+                  <select name="align">
+                    <option value="left">Left</option>
+                    <option value="center">Center</option>
+                    <option value="right">Right</option>
+                  </select>
+                </label>
+              </div>
+              <label>Divider style
+                <select name="divider">
+                  <option value="dashed">Dashed</option>
+                  <option value="dotted">Dotted</option>
+                  <option value="solid">Solid</option>
+                  <option value="double">Double</option>
+                  <option value="none">None</option>
+                </select>
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>Logo</legend>
+              <div class="logo-uploader">
+                <div class="logo-thumb" id="logo-thumb"></div>
+                <div class="logo-actions">
+                  <input type="file" id="logo-input" accept="image/*" hidden />
+                  <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="logo-upload">Upload logo</button>
+                    <button type="button" class="btn btn-ghost" id="logo-remove">Remove</button>
+                  </div>
+                  <p class="hint">PNG, JPG or SVG. Resized to 600 px and stored on this device.</p>
+                </div>
+              </div>
+              <label>Logo width <output data-for="logoWidth"></output>
+                <input type="range" name="logoWidth" min="10" max="100" step="5" />
+              </label>
+              <div class="checks">
+                <label class="check"><input type="checkbox" name="showLogo" /> Show logo</label>
+                <label class="check"><input type="checkbox" name="logoGrayscale" /> Grayscale (thermal)</label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Business details</legend>
+              <label>Business name <input name="businessName" maxlength="80" /></label>
+              <label>Address <textarea name="address" rows="2" maxlength="300"></textarea></label>
+              <div class="grid-2">
+                <label>Phone <input name="phone" maxlength="40" /></label>
+                <label>Email <input name="email" type="email" maxlength="80" /></label>
+              </div>
+              <label>Website <input name="website" maxlength="80" /></label>
+              <div class="grid-2">
+                <label>Tax ID label <input name="taxIdLabel" maxlength="20" placeholder="TIN" /></label>
+                <label>Tax ID <input name="taxId" maxlength="40" /></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Messages</legend>
+              <label>Header note <textarea name="headerNote" rows="2" maxlength="300" placeholder="e.g. Open daily 7am–9pm"></textarea></label>
+              <label>Footer <textarea name="footer" rows="3" maxlength="400"></textarea></label>
+            </fieldset>
+
+            <fieldset>
+              <legend>Show on receipt</legend>
+              <div class="checks">
+                <label class="check"><input type="checkbox" name="showUnitPrice" /> Unit prices</label>
+                <label class="check"><input type="checkbox" name="showTaxBreakdown" /> Included-tax breakdown</label>
+                <label class="check"><input type="checkbox" name="showPayment" /> Payment & change</label>
+                <label class="check"><input type="checkbox" name="showCustomer" /> Customer name</label>
+                <label class="check"><input type="checkbox" name="showItemCount" /> Item count</label>
+              </div>
+            </fieldset>
+          </form>
+
+          <div class="designer-preview">
+            <div class="preview-toolbar">
+              <strong>Live preview</strong>
+              <span>Click text on the receipt to edit it in place.</span>
+            </div>
+            <div class="paper-stage" id="designer-preview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Transactions ============ -->
+      <section class="view" data-view="transactions" hidden>
+        <div class="view-head">
+          <div>
+            <h1>Transactions</h1>
+            <p id="txn-summary"></p>
+          </div>
+          <div class="view-actions">
+            <select id="export-detail" aria-label="CSV layout">
+              <option value="summary">CSV: one row per sale</option>
+              <option value="items">CSV: one row per item</option>
+            </select>
+            <button type="button" class="btn btn-secondary" id="export-csv">Export CSV</button>
+            <button type="button" class="btn btn-secondary" id="export-xlsx">Export Excel</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-toolbar">
+            <input type="search" id="txn-search" placeholder="Receipt #, customer or item" aria-label="Search transactions" />
+            <label class="inline">From <input type="date" id="txn-from" /></label>
+            <label class="inline">To <input type="date" id="txn-to" /></label>
+            <select id="txn-method" aria-label="Payment method">
+              <option value="">All payments</option>
+              <option value="cash">Cash</option>
+              <option value="card">Card</option>
+              <option value="ewallet">E-Wallet</option>
+              <option value="other">Other</option>
+            </select>
+            <button type="button" class="btn-link" id="txn-reset">Reset filters</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Receipt #</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Payment</th>
+                  <th class="num">Total</th>
+                  <th>Sheets</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="txn-rows"></tbody>
+            </table>
+          </div>
+          <p class="hint" id="txn-more"></p>
+        </div>
+      </section>
+
+      <!-- ============ Reports ============ -->
+      <section class="view" data-view="reports" hidden>
+        <div class="view-head">
+          <div>
+            <h1>Sales Summary</h1>
+            <p>Revenue is the amount collected: after discounts, including tax.</p>
+          </div>
+          <div class="view-actions">
+            <select id="report-range" aria-label="Report range">
+              <option value="today">Today</option>
+              <option value="7d" selected>Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="month">This month</option>
+              <option value="all">All time</option>
+            </select>
+          </div>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="report-grid">
+          <div class="panel">
+            <h2>Revenue <span class="muted" id="chart-caption"></span></h2>
+            <div class="chart" id="revenue-chart"></div>
+          </div>
+          <div class="panel">
+            <h2>Payment methods</h2>
+            <div class="breakdown" id="payment-breakdown"></div>
+          </div>
+          <div class="panel span-2">
+            <h2>Top-selling items</h2>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Item</th>
+                    <th class="num">Qty sold</th>
+                    <th class="num">Gross sales</th>
+                    <th class="share-col">Share of units</th>
+                  </tr>
+                </thead>
+                <tbody id="top-items"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Settings ============ -->
+      <section class="view" data-view="settings" hidden>
+        <div class="view-head">
+          <div>
+            <h1>Settings</h1>
+            <p>All data lives in this browser (IndexedDB). Export a backup regularly.</p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <form class="panel form" id="general-form" autocomplete="off">
+            <h2>Store defaults</h2>
+            <div class="grid-2">
+              <label>Currency code <input name="currency" maxlength="3" required list="currency-list" class="upper" /></label>
+              <label>Receipt # prefix <input name="receiptPrefix" maxlength="10" /></label>
+            </div>
+            <datalist id="currency-list">
+              <option value="PHP"></option><option value="USD"></option><option value="EUR"></option>
+              <option value="GBP"></option><option value="JPY"></option><option value="SGD"></option>
+              <option value="AUD"></option><option value="CAD"></option><option value="IDR"></option>
+            </datalist>
+            <div class="grid-2">
+              <label>Default tax
+                <select name="taxMode">
+                  <option value="none">No tax</option>
+                  <option value="exclusive">Add on top</option>
+                  <option value="inclusive">Included in price</option>
+                </select>
+              </label>
+              <label>Tax rate (%) <input name="taxRate" type="number" min="0" max="100" step="0.01" /></label>
+            </div>
+            <div class="grid-2">
+              <label>Tax label <input name="taxLabel" maxlength="12" placeholder="VAT" /></label>
+              <label>Next receipt # <input name="nextNumber" type="number" min="1" step="1" required /></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save defaults</button>
+            </div>
+          </form>
+
+          <form class="panel form" id="sync-form" autocomplete="off">
+            <h2>Google Sheets sync <span class="badge" id="sync-badge"></span></h2>
+            <p class="hint">
+              Completed sales are POSTed as JSON to a webhook. A Google Apps Script web app appends them
+              to your sheet (duplicates are skipped). Any HTTPS webhook — Zapier, Make, n8n — also works.
+            </p>
+            <label>Webhook URL
+              <input name="url" type="url" placeholder="https://script.google.com/macros/s/…/exec" />
+            </label>
+            <label class="check"><input type="checkbox" name="auto" /> Sync automatically after each sale</label>
+            <div class="form-actions wrap">
+              <button class="btn btn-primary" type="submit">Save</button>
+              <button class="btn btn-secondary" type="button" id="sync-test">Send test</button>
+              <button class="btn btn-ghost" type="button" id="sync-now">Sync pending</button>
+            </div>
+            <details class="setup">
+              <summary>Set up the Google Sheet (about 2 minutes)</summary>
+              <ol class="steps">
+                <li>Create a Google Sheet, then open <strong>Extensions → Apps Script</strong>.</li>
+                <li>Replace the default code with the script below and save.</li>
+                <li><strong>Deploy → New deployment → Web app</strong>. Execute as <em>Me</em>, access <em>Anyone</em>.</li>
+                <li>Copy the web app URL (ends in <code>/exec</code>), paste it above, then press <em>Send test</em>.</li>
+              </ol>
+              <p class="hint">Anyone with the URL can append rows, so keep it private.</p>
+              <div class="code-head">
+                <span class="mono">Code.gs</span>
+                <button type="button" class="btn-link" id="copy-script">Copy</button>
+              </div>
+              <pre class="code" id="apps-script"></pre>
+            </details>
+          </form>
+
+          <div class="panel form">
+            <h2>Data</h2>
+            <p class="hint">Move data between devices or keep a safety copy.</p>
+            <div class="form-actions wrap">
+              <button type="button" class="btn btn-secondary" id="backup-export">Export backup (.json)</button>
+              <button type="button" class="btn btn-secondary" id="backup-import">Import backup</button>
+              <input type="file" id="backup-file" accept="application/json,.json" hidden />
+            </div>
+            <div class="form-actions wrap">
+              <button type="button" class="btn btn-ghost" id="demo-load">Load demo products</button>
+              <button type="button" class="btn btn-danger" id="erase-all">Erase all data</button>
+            </div>
+            <p class="hint" id="storage-info"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="print-area" aria-hidden="true"></div>
+
+    <dialog id="receipt-dialog" class="receipt-dialog" aria-labelledby="receipt-dialog-title">
+      <div class="dialog-head">
+        <h2 id="receipt-dialog-title">Receipt</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body" id="receipt-dialog-body"></div>
+      <div class="dialog-foot">
+        <span class="hint">Choose “Save as PDF” in the print dialog for a PDF.</span>
+        <button type="button" class="btn btn-ghost" data-close>Close</button>
+        <button type="button" class="btn btn-ghost" id="receipt-image-btn">Save as image <span class="badge pending">Beta</span></button>
+        <button type="button" class="btn btn-secondary" id="receipt-print">Print / Save PDF</button>
+        <button type="button" class="btn btn-primary" id="receipt-new-sale">New sale</button>
+      </div>
+    </dialog>
+
+    <dialog id="image-dialog" class="receipt-dialog" aria-labelledby="image-dialog-title">
+      <div class="dialog-head">
+        <h2 id="image-dialog-title">Receipt image <span class="badge pending">Experimental</span></h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body"><img id="receipt-image" class="receipt-image" alt="Receipt as image" /></div>
+      <div class="dialog-foot">
+        <span class="hint" id="image-meta"></span>
+        <button type="button" class="btn btn-ghost" id="image-copy-url">Copy data URL</button>
+        <button type="button" class="btn btn-ghost" id="image-share" hidden>Share</button>
+        <button type="button" class="btn btn-secondary" id="image-copy">Copy image</button>
+        <button type="button" class="btn btn-secondary" id="image-download">Download PNG</button>
+        <button type="button" class="btn btn-primary" id="image-print">Print</button>
+      </div>
+    </dialog>
+
+    <dialog id="confirm-dialog">
+      <form method="dialog">
+        <div class="dialog-body"><p id="confirm-message"></p></div>
+        <div class="dialog-foot">
+          <button class="btn btn-ghost" value="cancel">Cancel</button>
+          <button class="btn btn-danger" value="ok" id="confirm-ok">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/receipt.js"></script>
+    <script src="vendor/html-to-image.js"></script>
+    <script src="js/receipt-image.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
