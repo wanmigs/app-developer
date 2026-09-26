@@ -528,6 +528,12 @@ html {
   box-shadow: var(--shadow-md);
 }
 
+.app-icon-img.on-white {
+  background: #fff;
+  padding: 9px;
+  object-fit: contain;
+}
+
 .app-info h3 {
   font-size: 1.25rem;
   margin-bottom: 4px;
@@ -1053,6 +1059,239 @@ html {
 
   .policy-section h2 {
     font-size: 1.25rem;
+  }
+}
+
+/* ========================================
+   Product / Docs Pages (Printlet)
+   ======================================== */
+.product-hero {
+  padding: 140px 0 48px;
+  text-align: center;
+}
+
+.product-icon {
+  width: 112px;
+  height: 112px;
+  padding: 14px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--shadow-glow), var(--shadow-md);
+  display: block;
+  margin: 0 auto 24px;
+}
+
+.product-hero h1 {
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 12px 0 16px;
+}
+
+.product-hero .hero-subtitle {
+  margin: 0 auto 28px;
+  max-width: 640px;
+}
+
+.product-hero .hero-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.product-facts {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.product-facts span {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+.docs-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  padding-bottom: 80px;
+}
+
+.docs-toc {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+
+.docs-toc strong {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-subtle);
+  margin-bottom: 8px;
+}
+
+.docs-toc a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-left: 2px solid var(--color-border);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.docs-toc a:hover {
+  color: var(--color-text);
+  border-left-color: var(--color-primary);
+}
+
+.docs-content {
+  max-width: none;
+  margin: 0;
+}
+
+.docs-content .policy-section {
+  scroll-margin-top: 96px;
+}
+
+.policy-section ol {
+  margin: 0 0 16px 1.4em;
+  color: var(--color-text-muted);
+  line-height: 1.8;
+}
+
+.policy-section ol li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.policy-section ol li strong {
+  color: var(--color-text);
+}
+
+.policy-section code {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.85em;
+  color: var(--color-accent);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+}
+
+.policy-section pre {
+  background: #07070b;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin: 0 0 20px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.policy-section pre code {
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.82rem;
+}
+
+.doc-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.doc-table th,
+.doc-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.doc-table th {
+  color: var(--color-text);
+  font-weight: 600;
+  background: var(--color-surface);
+}
+
+.doc-note {
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin: 0 0 20px;
+}
+
+.doc-note.warn {
+  background: rgba(251, 191, 36, 0.07);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.policy-section .doc-note p {
+  margin: 0;
+}
+
+.doc-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.doc-step {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.doc-step span {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-accent);
+}
+
+.doc-step h3 {
+  margin: 6px 0 8px !important;
+}
+
+.policy-section .doc-step p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .docs-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs-toc {
+    display: none;
+  }
+
+  .doc-steps {
+    grid-template-columns: 1fr;
   }
 }
 

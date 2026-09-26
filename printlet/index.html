@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Printlet · Print from your web app to a Bluetooth thermal printer</title>
+    <meta
+      name="description"
+      content="Printlet opens your web app on a phone or tablet and prints to Bluetooth thermal printers. Integration guide, image guidelines and examples."
+    />
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="grain-overlay"></div>
+
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="/" class="logo">
+          <img src="/favicon.png" alt="Logo" class="logo-img" />
+          <span class="logo-text">Juan Miguel Torres</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#integrate">Integrate</a></li>
+          <li><a href="#images">Image guide</a></li>
+          <li><a href="privacy-policy.html">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <header class="product-hero">
+      <div class="container">
+        <img src="icon.png" alt="" class="product-icon" width="112" height="112" />
+        <span class="section-tag">Android &amp; iOS app</span>
+        <h1><span class="gradient-text">Printlet</span></h1>
+        <p class="hero-subtitle">
+          Open your own web app inside Printlet and print receipts, tickets and
+          labels on a Bluetooth thermal printer. Your web app only has to send one
+          message; Printlet handles pairing, paper width and printing.
+        </p>
+        <div class="hero-actions">
+          <a href="#integrate" class="btn btn-primary">Integration guide</a>
+          <a href="/pos/" class="btn btn-secondary">See it in Pocket POS</a>
+        </div>
+        <div class="product-facts">
+          <span>ESC/POS Bluetooth printers</span>
+          <span>58 mm · 384 dots</span>
+          <span>80 mm · 576 dots</span>
+          <span>Any http / https site</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container docs-layout">
+      <aside class="docs-toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#how-it-works">How it works</a>
+        <a href="#setup">Set up the app</a>
+        <a href="#integrate">Integrate your web app</a>
+        <a href="#reference">Message reference</a>
+        <a href="#images">Image guidelines</a>
+        <a href="#pos">Reference: Pocket POS</a>
+        <a href="#example">Complete example</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#privacy">Privacy</a>
+      </aside>
+
+      <div class="policy-content docs-content">
+        <section class="policy-section" id="how-it-works">
+          <h2>How it works</h2>
+          <p>
+            Printlet is a lightweight browser with a built-in Bluetooth printer
+            connection. You choose which website it opens, and that website can ask
+            Printlet to print an image. There is no SDK to install and no server in
+            between: the image goes from your page straight to the printer.
+          </p>
+          <div class="doc-steps">
+            <div class="doc-step">
+              <span>01</span>
+              <h3>Open your web app</h3>
+              <p>Add your site's address in Printlet settings and make it the default page.</p>
+            </div>
+            <div class="doc-step">
+              <span>02</span>
+              <h3>Connect a printer</h3>
+              <p>Scan for your Bluetooth thermal printer and tap it. Printlet reconnects automatically next time.</p>
+            </div>
+            <div class="doc-step">
+              <span>03</span>
+              <h3>Print from the page</h3>
+              <p>Your page renders the receipt as an image and posts it to Printlet, which prints it and cuts the paper.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="policy-section" id="setup">
+          <h2>Set up the app</h2>
+          <p>Everything is configured from the floating settings button, which you can drag to any screen edge.</p>
+          <ol>
+            <li>
+              <strong>Add your website.</strong> Enter an <code>https://</code> or
+              <code>http://</code> address. Domains, <code>localhost</code> and local IP
+              addresses (for example <code>http://192.168.1.20:3000</code>) are all accepted,
+              which makes testing on your local network easy.
+            </li>
+            <li><strong>Set it as default</strong> so Printlet opens it on launch. You can keep several sites and switch between them.</li>
+            <li><strong>Choose the paper width</strong>: 58 mm or 80 mm, matching the roll in your printer.</li>
+            <li>
+              <strong>Connect the printer.</strong> Turn the printer on, tap <em>Scan</em>, then tap your
+              printer in the list. Use <em>Test print</em> to confirm it works.
+            </li>
+            <li><strong>Optional:</strong> pick a theme colour for the settings button and panel.</li>
+          </ol>
+          <p>
+            On Android, pull down at the top of the page to reload it, and the back
+            button goes back through your site's history.
+          </p>
+        </section>
+
+        <section class="policy-section" id="integrate">
+          <h2>Integrate your web app</h2>
+          <p>
+            Inside Printlet, your page has a <code>window.ReactNativeWebView</code>
+            object. Send it a JSON string containing your receipt as an image data URL:
+          </p>
+<pre><code>if (window.ReactNativeWebView) {
+  window.ReactNativeWebView.postMessage(
+    JSON.stringify({
+      data_img: dataUrl, // "data:image/png;base64,..."
+    })
+  );
+}</code></pre>
+          <p>That is the whole integration. A typical print function looks like this:</p>
+<pre><code>const inPrintlet = () =&gt; Boolean(window.ReactNativeWebView);
+
+function printImage(dataUrl) {
+  if (inPrintlet()) {
+    window.ReactNativeWebView.postMessage(JSON.stringify({ data_img: dataUrl }));
+    return;
+  }
+  // Regular browser: fall back to the system print dialog.
+  const w = window.open('');
+  w.document.write(`&lt;img src="${dataUrl}" style="width:100%" onload="print()"&gt;`);
+}</code></pre>
+          <p>
+            You can also give users a <em>Printer settings</em> button in your own UI
+            that opens Printlet's settings panel:
+          </p>
+<pre><code>window.ReactNativeWebView?.postMessage(
+  JSON.stringify({ action: 'open-printer-setting' })
+);</code></pre>
+          <p>If you use TypeScript, declare the bridge once:</p>
+<pre><code>declare global {
+  interface Window {
+    ReactNativeWebView?: { postMessage(message: string): void };
+  }
+}</code></pre>
+          <div class="doc-note">
+            <p>
+              Messaging is one-way. Printlet does not send a result back to the page;
+              it shows its own "Printing report..." or "Please connect bluetooth printer."
+              notice. Only show your own success message if you need to, and don't wait
+              for a reply.
+            </p>
+          </div>
+        </section>
+
+        <section class="policy-section" id="reference">
+          <h2>Message reference</h2>
+          <p>Every message is a single string produced by <code>JSON.stringify</code>.</p>
+          <h3>Print an image</h3>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>data_img</code></td>
+                  <td>string, required</td>
+                  <td>The image as a data URL: <code>data:image/png;base64,…</code> or <code>data:image/jpeg;base64,…</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>printerWidth</code></td>
+                  <td>number, optional</td>
+                  <td>
+                    Print width in printer dots. Leave it out to use the paper width chosen in
+                    Printlet settings (recommended). Use <code>384</code> for 58 mm or <code>576</code> for 80 mm.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>fit</code></td>
+                  <td>boolean, optional (default <code>true</code>)</td>
+                  <td>
+                    When <code>true</code>, blank columns on the left and right of the image are
+                    cropped so the content fills the paper width. Send <code>false</code> to keep
+                    your image's side margins exactly as designed.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Open printer settings</h3>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr><th>Field</th><th>Value</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>action</code></td>
+                  <td><code>"open-printer-setting"</code> or <code>"open-settings"</code></td>
+                  <td>Opens Printlet's settings panel so the user can connect a printer or change the paper width.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="doc-note warn">
+            <p>
+              Send only these two message shapes. Any other JSON is treated as a print
+              request and will show a printer error.
+            </p>
+          </div>
+        </section>
+
+        <section class="policy-section" id="images">
+          <h2>Image guidelines</h2>
+          <p>
+            Printlet scales every image to the full print width (keeping its
+            proportions) and converts it to pure black and white. Designing for that
+            from the start gives sharp, readable prints.
+          </p>
+          <h3>Size</h3>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr><th>Paper</th><th>Print width</th><th>Render your image at</th><th>Design width in CSS</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>58 mm</td><td>384 dots (≈48 mm printable)</td><td>384 px, or 768 px at 2×</td><td>58 mm or 384 px</td></tr>
+                <tr><td>80 mm</td><td>576 dots (≈72 mm printable)</td><td>576 px, or 1152 px at 2×</td><td>80 mm or 576 px</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li><strong>Width:</strong> render at the print width or up to 2× it. Larger images are scaled down smoothly; much smaller ones are scaled up and look blurry.</li>
+            <li><strong>Height:</strong> any height works and is kept in proportion. Keep white space at the top and bottom small; Printlet already feeds a little paper and cuts after each image.</li>
+            <li><strong>Very long documents:</strong> keep a single image under about 5,000 px tall. Split longer output into several messages; each one is printed and cut separately.</li>
+          </ul>
+          <h3>Contrast and fonts</h3>
+          <ul>
+            <li><strong>Black on white only.</strong> Colours and greys are converted to black or white, so light grey text may disappear and coloured backgrounds print as solid blocks.</li>
+            <li><strong>Transparent areas print white</strong>, so a transparent PNG is fine.</li>
+            <li><strong>Use sturdy fonts.</strong> Aim for at least 12 px text at 1× on 58 mm paper (14 px on 80 mm) and prefer regular or bold weights; hairline fonts break up.</li>
+            <li><strong>Avoid photos and gradients</strong>; they print as coarse patterns. Logos work best as simple black artwork.</li>
+          </ul>
+          <h3>Format and payload</h3>
+          <ul>
+            <li><strong>Use PNG.</strong> It keeps text edges crisp and is small for mostly-white receipts. JPEG compression adds specks around text.</li>
+            <li><strong>Keep the data URL under about 1 MB.</strong> A typical receipt rendered at 2× is 50–150 KB.</li>
+          </ul>
+          <h3>Margins and <code>fit</code></h3>
+          <p>
+            By default (<code>fit: true</code>) Printlet crops empty space on the left and
+            right before scaling, so your content always spans the paper. That means side
+            padding in your image is removed. If you want printed side margins, either
+            send <code>fit: false</code> with margins included in the image, or keep
+            <code>fit</code> on and design the receipt edge to edge.
+          </p>
+        </section>
+
+        <section class="policy-section" id="pos">
+          <h2>Reference implementation: Pocket POS</h2>
+          <p>
+            <a href="/pos/">Pocket POS</a> is a free, browser-based point of sale built as a
+            working example of a Printlet integration. Add
+            <code>https://imthejuan.info/pos/</code> in Printlet, complete a sale and press
+            <em>Thermal Print</em>.
+          </p>
+          <p>Here is what it does, and what you can copy:</p>
+          <ol>
+            <li>
+              <strong>Designs the receipt in HTML at paper size.</strong> The receipt is
+              laid out at 58 mm or 80 mm wide in CSS, in black on white.
+            </li>
+            <li>
+              <strong>Renders it to PNG in the browser</strong> with the open-source
+              <a href="https://www.npmjs.com/package/html-to-image" target="_blank" rel="noopener noreferrer">html-to-image</a>
+              library, at <code>pixelRatio: 2</code> with a white background, after waiting
+              for images and web fonts to load.
+            </li>
+            <li><strong>Posts the PNG to Printlet</strong> with the message above, and uses the browser's print dialog when it isn't running inside Printlet.</li>
+            <li><strong>Prevents double prints</strong> by disabling the button while the image is being made.</li>
+          </ol>
+          <p>
+            Its Receipt Designer also shows the guidelines in action: pick the paper
+            width, turn on <em>Bold text</em> for darker thermal prints, and adjust or
+            remove the receipt padding.
+          </p>
+<pre><code>async function thermalPrint(receiptEl) {
+  await document.fonts.ready;
+  const dataUrl = await htmlToImage.toPng(receiptEl, {
+    pixelRatio: 2,
+    backgroundColor: '#ffffff',
+  });
+  if (window.ReactNativeWebView) {
+    window.ReactNativeWebView.postMessage(JSON.stringify({ data_img: dataUrl }));
+  } else {
+    // print the image with window.print() instead
+  }
+}</code></pre>
+        </section>
+
+        <section class="policy-section" id="example">
+          <h2>Complete example</h2>
+          <p>A single HTML file you can host anywhere and open in Printlet:</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;style&gt;
+    #receipt {
+      width: 384px;              /* 58 mm paper; use 576px for 80 mm */
+      padding: 12px 0;
+      background: #fff;
+      color: #000;
+      font: 600 16px/1.35 'Courier New', monospace;
+    }
+    .row { display: flex; justify-content: space-between; }
+    .center { text-align: center; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="receipt"&gt;
+    &lt;div class="center"&gt;&lt;strong&gt;MY STORE&lt;/strong&gt;&lt;br&gt;123 Main Street&lt;/div&gt;
+    &lt;hr&gt;
+    &lt;div class="row"&gt;&lt;span&gt;2 × Coffee&lt;/span&gt;&lt;span&gt;₱190.00&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="row"&gt;&lt;span&gt;1 × Bread&lt;/span&gt;&lt;span&gt;₱65.00&lt;/span&gt;&lt;/div&gt;
+    &lt;hr&gt;
+    &lt;div class="row"&gt;&lt;strong&gt;TOTAL&lt;/strong&gt;&lt;strong&gt;₱255.00&lt;/strong&gt;&lt;/div&gt;
+    &lt;p class="center"&gt;Thank you!&lt;/p&gt;
+  &lt;/div&gt;
+
+  &lt;button id="print"&gt;Print&lt;/button&gt;
+  &lt;button id="printer"&gt;Printer settings&lt;/button&gt;
+
+  &lt;script src="https://unpkg.com/html-to-image@1.11.13/dist/html-to-image.js"&gt;&lt;/script&gt;
+  &lt;script&gt;
+    const send = (msg) =&gt; window.ReactNativeWebView?.postMessage(JSON.stringify(msg));
+
+    document.getElementById('print').addEventListener('click', async (e) =&gt; {
+      e.target.disabled = true;
+      try {
+        const dataUrl = await htmlToImage.toPng(document.getElementById('receipt'), {
+          pixelRatio: 2,
+          backgroundColor: '#ffffff',
+        });
+        if (window.ReactNativeWebView) send({ data_img: dataUrl });
+        else window.open('').document.write(`&lt;img src="${dataUrl}" onload="print()"&gt;`);
+      } finally {
+        e.target.disabled = false;
+      }
+    });
+
+    document.getElementById('printer').addEventListener('click', () =&gt;
+      send({ action: 'open-printer-setting' })
+    );
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          <p>
+            Already drawing on a <code>&lt;canvas&gt;</code>? Send
+            <code>canvas.toDataURL('image/png')</code> as <code>data_img</code>; no
+            library is needed.
+          </p>
+        </section>
+
+        <section class="policy-section" id="troubleshooting">
+          <h2>Troubleshooting</h2>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr><th>Problem</th><th>What to check</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>"Please connect bluetooth printer."</td>
+                  <td>Open Printlet settings, make sure Bluetooth is on and the printer is selected, then try <em>Test print</em>. Printers that are off or connected to another phone won't respond.</td>
+                </tr>
+                <tr>
+                  <td>Printer not found when scanning</td>
+                  <td>Turn the printer on and keep it close. Allow Printlet's Bluetooth (and on older Android versions, location) permission in the phone's settings. Pairing the printer in the phone's Bluetooth settings first can help.</td>
+                </tr>
+                <tr>
+                  <td>Nothing happens when printing</td>
+                  <td>Check that <code>window.ReactNativeWebView</code> exists (you are inside Printlet) and that you send a string made with <code>JSON.stringify</code>, not an object.</td>
+                </tr>
+                <tr>
+                  <td>Print is faint or broken up</td>
+                  <td>Use pure black text, bold or larger fonts, and no grey. Render at the print width or 2×.</td>
+                </tr>
+                <tr>
+                  <td>Text is tiny</td>
+                  <td>Your image is wider than a receipt (for example a full web page). Render only the receipt element, sized to the paper width.</td>
+                </tr>
+                <tr>
+                  <td>Side margins disappear</td>
+                  <td>That's <code>fit</code> cropping blank space. Send <code>fit: false</code> to keep them.</td>
+                </tr>
+                <tr>
+                  <td>Receipt is cut off on the right or too narrow</td>
+                  <td>The paper width in Printlet doesn't match the roll, or <code>printerWidth</code> is set to the wrong value. Remove <code>printerWidth</code> and pick the right paper in settings.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="policy-section" id="privacy">
+          <h2>Privacy</h2>
+          <p>
+            Printlet has no accounts and sends nothing to us. Its settings stay on your
+            device, and print images go directly from your web page to your printer over
+            Bluetooth. The app shows Google AdMob banner ads. Read the full
+            <a href="privacy-policy.html">Printlet Privacy Policy</a>.
+          </p>
+          <div class="policy-contact">
+            <p><strong>Questions or integration help</strong></p>
+            <p>Email: <a href="mailto:wanmigs@gmail.com">wanmigs@gmail.com</a></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-brand">
+            <img src="/favicon.png" alt="Logo" class="logo-img" />
+            <span>Juan Miguel Torres</span>
+          </div>
+          <p class="footer-text">© 2026 Juan Miguel Torres. All rights reserved.</p>
+          <div class="footer-links">
+            <a href="/printlet/">Printlet</a>
+            <a href="/printlet/privacy-policy.html">Printlet Privacy</a>
+            <a href="/privacy-policy.html">Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="/script.js"></script>
+  </body>
+</html>
