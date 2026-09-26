@@ -32,6 +32,9 @@ const Receipt = (() => {
     paper: '80',
     font: 'mono',
     fontSize: 12,
+    bold: false,
+    padX: null,
+    padY: null,
     align: 'center',
     divider: 'dashed',
     logo: null,
@@ -78,6 +81,18 @@ const Receipt = (() => {
   };
   const ALIGNS = new Set(['left', 'center', 'right']);
 
+  // mm; padX/padY of null follow the paper size.
+  const PAPER_PADDING = { 58: { x: 3, y: 4 }, 80: { x: 4, y: 5 }, a4: { x: 15, y: 16 } };
+  const MAX_PADDING = 25;
+  function padding(cfg) {
+    const base = PAPER_PADDING[cfg.paper] || PAPER_PADDING[80];
+    const pick = (v, fallback) =>
+      v === null || v === undefined || v === '' || !Number.isFinite(Number(v))
+        ? fallback
+        : Math.min(MAX_PADDING, Math.max(0, Number(v)));
+    return { x: pick(cfg.padX, base.x), y: pick(cfg.padY, base.y) };
+  }
+
   // Firefox < 136 does not support plaintext-only.
   const EDITABLE = (() => {
     try {
@@ -111,11 +126,17 @@ const Receipt = (() => {
       `rcpt--paper-${esc(cfg.paper)}`,
       `rcpt--font-${esc(cfg.font)}`,
       `rcpt--divider-${divider}`,
-    ].join(' ');
+      cfg.bold && 'rcpt--bold',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const pad = padding(cfg);
     const style = [
       `--rcpt-fs:${Number(cfg.fontSize) || 12}px`,
       `--rcpt-align:${ALIGNS.has(cfg.align) ? cfg.align : 'center'}`,
       `--rcpt-divider:${DIVIDERS[divider]}`,
+      `--rcpt-pad-x:${pad.x}mm`,
+      `--rcpt-pad-y:${pad.y}mm`,
     ].join(';');
 
     const logoWidth = Math.min(100, Math.max(10, Number(cfg.logoWidth) || 50));
@@ -128,12 +149,15 @@ const Receipt = (() => {
       : '';
     const header = `<header class="rcpt-header">${logo}${text('businessName', 'rcpt-biz')}${text('address', 'rcpt-addr', true)}${text('phone', 'rcpt-contact')}${text('email', 'rcpt-contact')}${text('website', 'rcpt-contact')}${taxId}${text('headerNote', 'rcpt-note', true)}</header>`;
 
-    const meta = `<table class="rcpt-kv">${rows([
+    const meta = `<div class="rcpt-kv">${[
       ['Receipt #', txn.number],
       ['Date', fmtDateTime(txn.createdAt)],
       cfg.showCustomer && txn.customer && ['Customer', txn.customer],
       cfg.showPayment && ['Payment', PAYMENT_LABELS[txn.paymentMethod] || txn.paymentMethod],
-    ])}</table>`;
+    ]
+      .filter(Boolean)
+      .map(([k, v]) => `<div class="rcpt-kv-row"><span class="rcpt-kv-key">${esc(k)}</span><span class="rcpt-kv-val">${esc(v)}</span></div>`)
+      .join('')}</div>`;
 
     const taxName = `${txn.taxLabel || 'Tax'} (${fmtRate(txn.taxRate)}%)`;
     const before = [['Subtotal', money(txn.subtotal)]];
@@ -193,5 +217,5 @@ const Receipt = (() => {
     return `<div class="${classes}" style="${style}">${header}<hr>${meta}<hr><table class="rcpt-items">${items}</table><hr>${totals}${taxInfo}${count}${footer}</div>`;
   }
 
-  return { TEMPLATES, DEFAULTS, BUSINESS_KEYS, PAYMENT_LABELS, render };
+  return { TEMPLATES, DEFAULTS, BUSINESS_KEYS, PAYMENT_LABELS, MAX_PADDING, padding, render };
 })();

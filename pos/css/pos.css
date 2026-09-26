@@ -82,7 +82,8 @@ body {
 
 body {
   font-family: var(--font);
-  background: radial-gradient(ellipse at top, var(--glow) 0%, var(--bg) 60%) fixed;
+  background: radial-gradient(ellipse at top, var(--glow) 0%, var(--bg) 60%)
+    fixed;
   color: var(--text);
   font-size: 15px;
   line-height: 1.5;
@@ -187,14 +188,10 @@ kbd {
 }
 
 .brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: var(--grad);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 0.95rem;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 
 .tabs {
@@ -337,7 +334,11 @@ main {
 /* ========================================
    Forms
    ======================================== */
-:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea) {
+:where(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+    select,
+    textarea
+  ) {
   width: 100%;
   background: var(--input-bg);
   border: 1px solid var(--border);
@@ -484,7 +485,8 @@ legend {
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
-  transition: transform 0.15s, background 0.15s, border-color 0.15s, filter 0.15s, opacity 0.15s;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s,
+    filter 0.15s, opacity 0.15s;
 }
 .btn:active:not(:disabled) {
   transform: translateY(1px);
@@ -589,6 +591,9 @@ legend {
   gap: 14px;
   max-height: calc(100vh - var(--topbar-h) - 40px);
   overflow-y: auto;
+}
+.pos-cart > * {
+  flex-shrink: 0;
 }
 
 .chips {
@@ -1055,7 +1060,11 @@ legend {
 }
 
 .paper-stage {
-  background: repeating-conic-gradient(var(--stage-a) 0% 25%, var(--stage-b) 0% 50%) 0 0 / 20px 20px;
+  background: repeating-conic-gradient(
+      var(--stage-a) 0% 25%,
+      var(--stage-b) 0% 50%
+    )
+    0 0 / 20px 20px;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: 32px 20px;
@@ -1225,7 +1234,11 @@ legend {
   font-size: 0.78rem;
 }
 .kpi.highlight {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(34, 211, 238, 0.08));
+  background: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.18),
+    rgba(34, 211, 238, 0.08)
+  );
   border-color: rgba(99, 102, 241, 0.35);
 }
 
@@ -1471,6 +1484,32 @@ dialog::backdrop {
 }
 
 /* ========================================
+   Receipt fonts
+   ======================================== */
+@font-face {
+  font-family: 'BitMatrix A5';
+  src: url('../fonts/bitMatrix-A5.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BitMatrix A5';
+  src: url('../fonts/bitMatrix-A5-bold.ttf') format('truetype');
+  font-weight: 600 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BitMatrix A5 Wide';
+  src: url('../fonts/bitMatrix-A5-wide.ttf') format('truetype');
+  font-display: block;
+}
+@font-face {
+  font-family: 'TypeR 05';
+  src: url('../fonts/typeR-05.ttf') format('truetype');
+  font-display: block;
+}
+
+/* ========================================
    Receipt (shared by preview, dialog & print)
    ======================================== */
 .rcpt {
@@ -1482,7 +1521,9 @@ dialog::backdrop {
   color: #000;
   font-size: var(--rcpt-fs);
   line-height: 1.35;
-  padding: 5mm 4mm;
+  --rcpt-pad-x: 4mm;
+  --rcpt-pad-y: 5mm;
+  padding: var(--rcpt-pad-y) var(--rcpt-pad-x);
   margin: 0 auto;
   overflow-wrap: anywhere;
   -webkit-print-color-adjust: exact;
@@ -1490,14 +1531,16 @@ dialog::backdrop {
 }
 .rcpt--paper-58 {
   width: 58mm;
-  padding: 4mm 3mm;
+  --rcpt-pad-x: 3mm;
+  --rcpt-pad-y: 4mm;
 }
 .rcpt--paper-80 {
   width: 80mm;
 }
 .rcpt--paper-a4 {
   width: 210mm;
-  padding: 16mm 15mm;
+  --rcpt-pad-x: 15mm;
+  --rcpt-pad-y: 16mm;
 }
 .rcpt--font-mono {
   font-family: 'Courier New', Courier, ui-monospace, monospace;
@@ -1507,6 +1550,25 @@ dialog::backdrop {
 }
 .rcpt--font-serif {
   font-family: Georgia, 'Times New Roman', serif;
+}
+.rcpt--font-bitmatrix {
+  font-family: 'BitMatrix A5', 'Courier New', monospace;
+}
+.rcpt--font-bitmatrix-wide {
+  font-family: 'BitMatrix A5 Wide', 'Courier New', monospace;
+}
+.rcpt--font-typer {
+  font-family: 'TypeR 05', 'Courier New', monospace;
+}
+/* !important so template rules that lighten parts (e.g. minimal item names) can't undo it. */
+.rcpt--bold,
+.rcpt--bold * {
+  font-weight: 700 !important;
+}
+.rcpt--bold .rcpt-biz,
+.rcpt--bold .rcpt-inv-title,
+.rcpt--bold .rcpt-grand td {
+  font-weight: 800 !important;
 }
 
 .rcpt table {
@@ -1561,6 +1623,21 @@ dialog::backdrop {
 .rcpt-item-calc td:first-child {
   padding-left: 1em;
 }
+.rcpt-kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  padding: 1px 0;
+}
+.rcpt-kv-key {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.rcpt-kv-val {
+  min-width: 0;
+  text-align: right;
+}
 .rcpt-grand td {
   font-size: 1.25em;
   font-weight: 700;
@@ -1588,7 +1665,7 @@ dialog::backdrop {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.rcpt--modern .rcpt-kv td:first-child {
+.rcpt--modern .rcpt-kv-key {
   text-transform: uppercase;
   font-size: 0.8em;
   letter-spacing: 0.06em;
@@ -1707,9 +1784,10 @@ dialog::backdrop {
     margin: 0;
     box-shadow: none;
   }
+  /* The A4 @page already has a 12mm margin; only print the padding beyond it. */
   #print-area .rcpt--paper-a4 {
     width: auto;
-    padding: 0;
+    padding: max(0mm, calc(var(--rcpt-pad-y) - 12mm)) max(0mm, calc(var(--rcpt-pad-x) - 12mm));
   }
 }
 

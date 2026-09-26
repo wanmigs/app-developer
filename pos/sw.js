@@ -1,4 +1,4 @@
-const CACHE = 'pocket-pos-v3';
+const CACHE = 'pocket-pos-v11';
 const SHELL = [
   './',
   './index.html',
@@ -10,6 +10,14 @@ const SHELL = [
   './js/receipt-image.js',
   './js/export.js',
   './js/app.js',
+  './fonts/bitMatrix-A5.ttf',
+  './fonts/bitMatrix-A5-bold.ttf',
+  './fonts/bitMatrix-A5-wide.ttf',
+  './fonts/typeR-05.ttf',
+  './icons/favicon-32.png',
+  './icons/favicon-64.png',
+  './icons/logo-192.png',
+  './icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (e) => {

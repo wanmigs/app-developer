@@ -56,7 +56,8 @@
   };
 
   const byName = (a, b) => a.name.localeCompare(b.name);
-  const isTyping = (el) => !!el.closest('input, textarea, select, [contenteditable]');
+  const isTyping = (el) =>
+    !!el.closest('input, textarea, select, [contenteditable]');
 
   /* ========================================
      Toasts & confirm
@@ -82,7 +83,9 @@
     dlg.returnValue = '';
     dlg.showModal();
     return new Promise((resolve) =>
-      dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true })
+      dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), {
+        once: true,
+      })
     );
   }
 
@@ -131,7 +134,9 @@
         ? cats
             .map(
               (c) =>
-                `<button type="button" class="chip" data-category="${esc(c)}" aria-pressed="${c === state.category}">${esc(c)}</button>`
+                `<button type="button" class="chip" data-category="${esc(
+                  c
+                )}" aria-pressed="${c === state.category}">${esc(c)}</button>`
             )
             .join('')
         : '';
@@ -142,14 +147,18 @@
     return state.products.filter(
       (p) =>
         (state.category === 'All' || p.category === state.category) &&
-        (!q || p.name.toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q))
+        (!q ||
+          p.name.toLowerCase().includes(q) ||
+          (p.sku || '').toLowerCase().includes(q))
     );
   }
 
   function stockBadge(p) {
     if (typeof p.stock !== 'number') return '';
     const cls = p.stock <= 0 ? 'out' : p.stock <= 5 ? 'low' : '';
-    return `<span class="stock ${cls}">${p.stock <= 0 ? 'Out of stock' : `${fmtQty(p.stock)} left`}</span>`;
+    return `<span class="stock ${cls}">${
+      p.stock <= 0 ? 'Out of stock' : `${fmtQty(p.stock)} left`
+    }</span>`;
   }
 
   function renderProductGrid() {
@@ -160,19 +169,30 @@
     }
     const list = filteredProducts();
     if (!list.length) {
-      grid.innerHTML = `<div class="empty">No products match “${esc(state.productQuery)}”.</div>`;
+      grid.innerHTML = `<div class="empty">No products match “${esc(
+        state.productQuery
+      )}”.</div>`;
       return;
     }
     grid.innerHTML = list
       .map((p) => {
         const line = state.cart.find((l) => l.productId === p.id);
-        return `<button type="button" class="product-tile" data-id="${esc(p.id)}">${line ? `<span class="tile-badge">${fmtQty(line.qty)}</span>` : ''}<span class="tile-name">${esc(p.name)}</span><span class="tile-meta"><span class="tile-price">${esc(money(p.price))}</span>${stockBadge(p)}</span></button>`;
+        return `<button type="button" class="product-tile" data-id="${esc(
+          p.id
+        )}">${
+          line ? `<span class="tile-badge">${fmtQty(line.qty)}</span>` : ''
+        }<span class="tile-name">${esc(
+          p.name
+        )}</span><span class="tile-meta"><span class="tile-price">${esc(
+          money(p.price)
+        )}</span>${stockBadge(p)}</span></button>`;
       })
       .join('');
   }
 
   function addToCart(item, qty = 1) {
-    const existing = item.productId && state.cart.find((l) => l.productId === item.productId);
+    const existing =
+      item.productId && state.cart.find((l) => l.productId === item.productId);
     if (existing) {
       existing.qty = round3(existing.qty + qty);
     } else {
@@ -193,7 +213,10 @@
     addToCart({ productId: p.id, name: p.name, sku: p.sku, price: p.price });
     const line = state.cart.find((l) => l.productId === p.id);
     if (typeof p.stock === 'number' && line.qty > p.stock) {
-      toast(`Only ${fmtQty(Math.max(p.stock, 0))} of “${p.name}” in stock`, 'warn');
+      toast(
+        `Only ${fmtQty(Math.max(p.stock, 0))} of “${p.name}” in stock`,
+        'warn'
+      );
     }
   }
 
@@ -201,7 +224,8 @@
     state.cart = state.cart.filter((l) => l.key !== key);
   }
 
-  const currentTotals = () => computeTotals(state.cart, state.discount, state.tax);
+  const currentTotals = () =>
+    computeTotals(state.cart, state.discount, state.tax);
 
   function renderCart() {
     const ul = $('#cart-lines');
@@ -209,10 +233,18 @@
       ? state.cart
           .map(
             (l) => `<li class="cart-line" data-key="${l.key}">
-              <div class="line-info"><span class="line-name" title="${esc(l.name)}">${esc(l.name)}</span><span class="line-unit">${esc(money(l.price))} each</span></div>
-              <div class="stepper"><button type="button" data-step="-1" aria-label="Decrease">−</button><input type="number" class="line-qty" value="${l.qty}" min="0" step="any" aria-label="Quantity"><button type="button" data-step="1" aria-label="Increase">+</button></div>
+              <div class="line-info"><span class="line-name" title="${esc(
+                l.name
+              )}">${esc(l.name)}</span><span class="line-unit">${esc(
+              money(l.price)
+            )} each</span></div>
+              <div class="stepper"><button type="button" data-step="-1" aria-label="Decrease">−</button><input type="number" class="line-qty" value="${
+                l.qty
+              }" min="0" step="any" aria-label="Quantity"><button type="button" data-step="1" aria-label="Increase">+</button></div>
               <span class="line-total">${esc(money(lineTotal(l)))}</span>
-              <button type="button" class="line-remove" aria-label="Remove ${esc(l.name)}">×</button>
+              <button type="button" class="line-remove" aria-label="Remove ${esc(
+                l.name
+              )}">×</button>
             </li>`
           )
           .join('')
@@ -233,10 +265,14 @@
         `−${money(t.discount)}`,
       ]);
     }
-    if (state.tax.mode === 'exclusive' && rate) rows.push([`${label} (${fmtRate(rate)}%)`, money(t.tax)]);
-    if (state.tax.mode === 'inclusive' && rate) rows.push([`${label} incl. (${fmtRate(rate)}%)`, money(t.tax)]);
+    if (state.tax.mode === 'exclusive' && rate)
+      rows.push([`${label} (${fmtRate(rate)}%)`, money(t.tax)]);
+    if (state.tax.mode === 'inclusive' && rate)
+      rows.push([`${label} incl. (${fmtRate(rate)}%)`, money(t.tax)]);
     $('#cart-totals').innerHTML =
-      rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
+      rows
+        .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+        .join('') +
       `<div class="grand"><dt>Total</dt><dd>${esc(money(t.total))}</dd></div>`;
     renderPayment(t);
   }
@@ -263,20 +299,29 @@
     const tendered = toCents(state.payment.tendered);
     const change = tendered - t.total;
     const changeEl = $('#change-due');
-    changeEl.textContent = blank ? '—' : change < 0 ? `Short ${money(-change)}` : money(change);
+    changeEl.textContent = blank
+      ? '—'
+      : change < 0
+      ? `Short ${money(-change)}`
+      : money(change);
     changeEl.classList.toggle('short', !blank && change < 0);
 
     $('#quick-cash').innerHTML = quickCashOptions(t.total)
       .map(
         (c) =>
-          `<button type="button" data-cash="${c}">${c === t.total ? 'Exact' : esc(money(c))}</button>`
+          `<button type="button" data-cash="${c}">${
+            c === t.total ? 'Exact' : esc(money(c))
+          }</button>`
       )
       .join('');
 
-    const ready = state.cart.length > 0 && (!isCash || blank || tendered >= t.total);
+    const ready =
+      state.cart.length > 0 && (!isCash || blank || tendered >= t.total);
     const btn = $('#complete-sale');
     btn.disabled = !ready;
-    btn.textContent = state.cart.length ? `Complete Sale · ${money(t.total)}` : 'Complete Sale';
+    btn.textContent = state.cart.length
+      ? `Complete Sale · ${money(t.total)}`
+      : 'Complete Sale';
   }
 
   function resetSale() {
@@ -308,7 +353,9 @@
     const g = state.general;
     const isCash = state.payment.method === 'cash';
     const tendered =
-      isCash && state.payment.tendered !== '' ? toCents(state.payment.tendered) : t.total;
+      isCash && state.payment.tendered !== ''
+        ? toCents(state.payment.tendered)
+        : t.total;
     if (tendered < t.total) {
       toast('Amount tendered is less than the total', 'error');
       return;
@@ -356,7 +403,8 @@
     state.general = nextGeneral;
     for (const item of txn.items) {
       const p = state.products.find((x) => x.id === item.productId);
-      if (p && typeof p.stock === 'number') p.stock = round3(p.stock - item.qty);
+      if (p && typeof p.stock === 'number')
+        p.stock = round3(p.stock - item.qty);
     }
     state.transactions.unshift(txn);
     resetSale();
@@ -377,7 +425,8 @@
       if (e.key !== 'Enter') return;
       e.preventDefault();
       const q = search.value.trim().toLowerCase();
-      const exact = q && state.products.find((p) => (p.sku || '').toLowerCase() === q);
+      const exact =
+        q && state.products.find((p) => (p.sku || '').toLowerCase() === q);
       const p = exact || (q && filteredProducts()[0]);
       if (p) {
         addProduct(p);
@@ -388,11 +437,16 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (state.view !== 'pos' || document.querySelector('dialog[open]')) return;
+      if (state.view !== 'pos' || document.querySelector('dialog[open]'))
+        return;
       if (e.key === '/' && !isTyping(e.target)) {
         e.preventDefault();
         search.focus();
-      } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !$('#complete-sale').disabled) {
+      } else if (
+        e.key === 'Enter' &&
+        (e.metaKey || e.ctrlKey) &&
+        !$('#complete-sale').disabled
+      ) {
         e.preventDefault();
         completeSale();
       }
@@ -426,7 +480,15 @@
       if (!name) return;
       let productId = null;
       if (data.save) {
-        const p = { id: uid(), name, price, sku: '', category: '', stock: null, createdAt: Date.now() };
+        const p = {
+          id: uid(),
+          name,
+          price,
+          sku: '',
+          category: '',
+          stock: null,
+          createdAt: Date.now(),
+        };
         try {
           await saveProduct(p);
           productId = p.id;
@@ -510,7 +572,10 @@
       $('#tendered').value = state.payment.tendered;
       renderPayment();
     });
-    $('#customer-name').addEventListener('input', (e) => (state.customer = e.target.value));
+    $('#customer-name').addEventListener(
+      'input',
+      (e) => (state.customer = e.target.value)
+    );
     $('#complete-sale').addEventListener('click', completeSale);
   }
 
@@ -531,35 +596,66 @@
     $('#receipt-dialog').showModal();
   }
 
-  const imagesLoaded = (root) =>
-    Promise.all(
+  async function imagesLoaded(root) {
+    await Promise.all(
       $$('img', root).map((img) =>
         img.complete ? null : new Promise((r) => (img.onload = img.onerror = r))
       )
     );
+    // Layout triggers loading of the receipt's web font; measure only once it has arrived.
+    root.getBoundingClientRect();
+    await document.fonts.ready;
+  }
 
   let receiptPng = null;
 
-  async function saveReceiptImage(txn) {
+  async function renderReceiptPng(txn) {
     const area = $('#print-area');
     area.innerHTML = Receipt.render(txn, state.receipt);
     try {
       await imagesLoaded(area);
-      receiptPng = await ReceiptImage.toPng(area.firstElementChild, 2);
-      receiptPng.filename = `receipt-${txn.number}.png`;
-      receiptPng.paper = state.receipt.paper;
+      const png = await ReceiptImage.toPng(area.firstElementChild, 2);
+      png.filename = `receipt-${txn.number}.png`;
+      png.paper = state.receipt.paper;
+      return png;
     } catch (err) {
-      toast(`Could not create image: ${err.message}. Try Chrome, Edge or Firefox.`, 'error');
-      return;
+      toast(
+        `Could not create image: ${err.message}. Try Chrome, Edge or Firefox.`,
+        'error'
+      );
+      return null;
     } finally {
       area.innerHTML = '';
     }
+  }
+
+  async function thermalPrint(txn, button) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      const png = await renderReceiptPng(txn);
+      if (png) printReceiptImage(png);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function saveReceiptImage(txn) {
+    const png = await renderReceiptPng(txn);
+    if (!png) return;
+    receiptPng = png;
     const img = $('#receipt-image');
     img.src = receiptPng.dataUrl;
     img.style.width = `${receiptPng.cssWidth}px`;
-    $('#image-meta').textContent = `${receiptPng.width}×${receiptPng.height} px · ${Math.round(receiptPng.blob.size / 1024)} KB`;
-    const file = new File([receiptPng.blob], receiptPng.filename, { type: 'image/png' });
-    $('#image-share').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+    $('#image-meta').textContent = `${receiptPng.width}×${
+      receiptPng.height
+    } px · ${Math.round(receiptPng.blob.size / 1024)} KB`;
+    const file = new File([receiptPng.blob], receiptPng.filename, {
+      type: 'image/png',
+    });
+    $('#image-share').hidden = !(
+      navigator.canShare && navigator.canShare({ files: [file] })
+    );
     $('#image-dialog').showModal();
   }
 
@@ -569,7 +665,6 @@
       window.ReactNativeWebView.postMessage(
         JSON.stringify({
           data_img: png.dataUrl,
-          printerWidth: png.paper === '80' ? 550 : null,
         })
       );
       toast('Sent to printer');
@@ -589,32 +684,32 @@
   }
 
   function bindImageDialog() {
-    $('#image-print').addEventListener('click', () => receiptPng && printReceiptImage(receiptPng));
+    $('#image-print').addEventListener(
+      'click',
+      () => receiptPng && printReceiptImage(receiptPng)
+    );
     $('#image-download').addEventListener('click', () => {
       if (receiptPng) download(receiptPng.blob, receiptPng.filename);
     });
     $('#image-copy').addEventListener('click', async () => {
       try {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': receiptPng.blob })]);
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': receiptPng.blob }),
+        ]);
         toast('Image copied to clipboard');
       } catch {
         toast('This browser cannot copy images — use Download instead', 'warn');
       }
     });
-    $('#image-copy-url').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(receiptPng.dataUrl);
-        toast(`Data URL copied (${Math.round(receiptPng.dataUrl.length / 1024)} KB of text)`);
-      } catch {
-        toast('Copy failed', 'error');
-      }
-    });
     $('#image-share').addEventListener('click', async () => {
-      const file = new File([receiptPng.blob], receiptPng.filename, { type: 'image/png' });
+      const file = new File([receiptPng.blob], receiptPng.filename, {
+        type: 'image/png',
+      });
       try {
         await navigator.share({ files: [file], title: receiptPng.filename });
       } catch (err) {
-        if (err.name !== 'AbortError') toast(`Share failed: ${err.message}`, 'error');
+        if (err.name !== 'AbortError')
+          toast(`Share failed: ${err.message}`, 'error');
       }
     });
   }
@@ -629,7 +724,10 @@
         page = 'size: A4; margin: 12mm;';
       } else {
         // Size the page to the receipt so "Save as PDF" yields one continuous slip.
-        const mm = Math.ceil((area.firstElementChild.getBoundingClientRect().height * 25.4) / 96) + 2;
+        const mm =
+          Math.ceil(
+            (area.firstElementChild.getBoundingClientRect().height * 25.4) / 96
+          ) + 2;
         page = `size: ${cfg.paper}mm ${mm}mm; margin: 0;`;
       }
       $('#print-page-style').textContent = `@page { ${page} }`;
@@ -648,11 +746,24 @@
     dlg.addEventListener('close', () => {
       if (state.view === 'pos') $('#product-search').focus();
     });
-    $('#receipt-print').addEventListener('click', () => dialogTxn && printReceipt(dialogTxn));
-    $('#receipt-image-btn').addEventListener('click', () => dialogTxn && saveReceiptImage(dialogTxn));
+    $('#receipt-print').addEventListener(
+      'click',
+      () => dialogTxn && printReceipt(dialogTxn)
+    );
+    $('#receipt-image-btn').addEventListener(
+      'click',
+      () => dialogTxn && saveReceiptImage(dialogTxn)
+    );
+    $('#receipt-thermal').addEventListener(
+      'click',
+      (e) => dialogTxn && thermalPrint(dialogTxn, e.currentTarget)
+    );
     bindImageDialog();
     $('#receipt-new-sale').addEventListener('click', () => dlg.close());
-    window.addEventListener('afterprint', () => ($('#print-area').innerHTML = ''));
+    window.addEventListener(
+      'afterprint',
+      () => ($('#print-area').innerHTML = '')
+    );
   }
 
   /* ========================================
@@ -667,7 +778,9 @@
         (p.sku || '').toLowerCase().includes(q) ||
         (p.category || '').toLowerCase().includes(q)
     );
-    $('#product-count').textContent = `${list.length} of ${state.products.length}`;
+    $(
+      '#product-count'
+    ).textContent = `${list.length} of ${state.products.length}`;
     $('#product-rows').innerHTML = list.length
       ? list
           .map(
@@ -676,12 +789,26 @@
               <td class="mono">${esc(p.sku || '—')}</td>
               <td>${esc(p.category || '—')}</td>
               <td class="num">${esc(money(p.price))}</td>
-              <td class="num">${typeof p.stock === 'number' ? `<span class="${p.stock <= 0 ? 'text-danger' : p.stock <= 5 ? 'text-warn' : ''}">${fmtQty(p.stock)}</span>` : '<span class="muted">—</span>'}</td>
+              <td class="num">${
+                typeof p.stock === 'number'
+                  ? `<span class="${
+                      p.stock <= 0
+                        ? 'text-danger'
+                        : p.stock <= 5
+                        ? 'text-warn'
+                        : ''
+                    }">${fmtQty(p.stock)}</span>`
+                  : '<span class="muted">—</span>'
+              }</td>
               <td class="actions"><button type="button" class="btn-link" data-action="edit">Edit</button><button type="button" class="btn-link danger" data-action="delete">Delete</button></td>
             </tr>`
           )
           .join('')
-      : `<tr><td colspan="6" class="empty-cell">${state.products.length ? 'No matches.' : 'No products yet — add your first one.'}</td></tr>`;
+      : `<tr><td colspan="6" class="empty-cell">${
+          state.products.length
+            ? 'No matches.'
+            : 'No products yet — add your first one.'
+        }</td></tr>`;
     $('#category-list').innerHTML = categories()
       .slice(1)
       .map((c) => `<option value="${esc(c)}"></option>`)
@@ -730,10 +857,15 @@
       const skuTaken =
         product.sku &&
         state.products.some(
-          (p) => p.id !== product.id && (p.sku || '').toLowerCase() === product.sku.toLowerCase()
+          (p) =>
+            p.id !== product.id &&
+            (p.sku || '').toLowerCase() === product.sku.toLowerCase()
         );
       if (skuTaken) {
-        toast(`SKU “${product.sku}” is already used by another product`, 'error');
+        toast(
+          `SKU “${product.sku}” is already used by another product`,
+          'error'
+        );
         return;
       }
       try {
@@ -750,13 +882,20 @@
     $('#product-rows').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
-      const p = state.products.find((x) => x.id === btn.closest('tr').dataset.id);
+      const p = state.products.find(
+        (x) => x.id === btn.closest('tr').dataset.id
+      );
       if (!p) return;
       if (btn.dataset.action === 'edit') {
         editProduct(p);
         return;
       }
-      if (!(await confirmDialog(`Delete “${p.name}”? Past receipts are not affected.`))) return;
+      if (
+        !(await confirmDialog(
+          `Delete “${p.name}”? Past receipts are not affected.`
+        ))
+      )
+        return;
       try {
         await DB.del('products', p.id);
       } catch (err) {
@@ -784,18 +923,20 @@
   ];
 
   async function loadDemo() {
-    const skus = new Set(state.products.map((p) => (p.sku || '').toLowerCase()));
-    const fresh = DEMO_PRODUCTS.filter(([, sku]) => !skus.has(sku.toLowerCase())).map(
-      ([name, sku, category, price, stock]) => ({
-        id: uid(),
-        name,
-        sku,
-        category,
-        price,
-        stock,
-        createdAt: Date.now(),
-      })
+    const skus = new Set(
+      state.products.map((p) => (p.sku || '').toLowerCase())
     );
+    const fresh = DEMO_PRODUCTS.filter(
+      ([, sku]) => !skus.has(sku.toLowerCase())
+    ).map(([name, sku, category, price, stock]) => ({
+      id: uid(),
+      name,
+      sku,
+      category,
+      price,
+      stock,
+      createdAt: Date.now(),
+    }));
     if (!fresh.length) {
       toast('Demo products are already loaded');
       return;
@@ -815,7 +956,13 @@
   /* ========================================
      Receipt designer
      ======================================== */
-  const SINGLE_LINE_FIELDS = new Set(['businessName', 'phone', 'email', 'website', 'taxId']);
+  const SINGLE_LINE_FIELDS = new Set([
+    'businessName',
+    'phone',
+    'email',
+    'website',
+    'taxId',
+  ]);
   const persistReceipt = debounce(() => {
     DB.put('settings', state.receipt, 'receipt').catch((err) =>
       toast(`Could not save receipt settings: ${err.message}`, 'error')
@@ -824,9 +971,27 @@
 
   function sampleTxn() {
     const items = [
-      { productId: null, name: 'Iced Caramel Latte', sku: 'BEV-002', price: 14500, qty: 2 },
-      { productId: null, name: 'Ensaymada', sku: 'BAK-001', price: 6500, qty: 3 },
-      { productId: null, name: 'Bottled Water 500ml', sku: 'BEV-010', price: 2500, qty: 1 },
+      {
+        productId: null,
+        name: 'Iced Caramel Latte',
+        sku: 'BEV-002',
+        price: 14500,
+        qty: 2,
+      },
+      {
+        productId: null,
+        name: 'Ensaymada',
+        sku: 'BAK-001',
+        price: 6500,
+        qty: 3,
+      },
+      {
+        productId: null,
+        name: 'Bottled Water 500ml',
+        sku: 'BEV-010',
+        price: 2500,
+        qty: 1,
+      },
     ];
     const tax = { mode: state.general.taxMode, rate: state.general.taxRate };
     const discount = { type: 'percent', value: 10 };
@@ -834,7 +999,9 @@
     const tendered = Math.ceil(t.total / 50000) * 50000;
     return {
       id: 'sample',
-      number: `${state.general.receiptPrefix}${String(state.general.nextNumber).padStart(6, '0')}`,
+      number: `${state.general.receiptPrefix}${String(
+        state.general.nextNumber
+      ).padStart(6, '0')}`,
       createdAt: Date.now(),
       customer: 'Juan Dela Cruz',
       items,
@@ -869,9 +1036,17 @@
   }
 
   function updateOutputs() {
+    const form = $('#designer-form');
+    const pad = Receipt.padding(state.receipt);
+    for (const [name, v] of [['padX', pad.x], ['padY', pad.y]]) {
+      field(form, name).value = v;
+      $(`output[data-for="${name}"]`, form).textContent =
+        state.receipt[name] == null ? `${v} mm (default)` : `${v} mm`;
+    }
     $$('#designer-form output[data-for]').forEach((o) => {
       const v = state.receipt[o.dataset.for];
-      o.textContent = o.dataset.for === 'logoWidth' ? `${v}%` : `${v}px`;
+      if (o.dataset.for === 'logoWidth') o.textContent = `${v}%`;
+      else if (o.dataset.for === 'fontSize') o.textContent = `${v}px`;
     });
   }
 
@@ -879,7 +1054,11 @@
     $('#template-picker').innerHTML = Object.entries(Receipt.TEMPLATES)
       .map(
         ([id, t]) =>
-          `<button type="button" class="template-card" data-template="${id}" aria-pressed="${state.receipt.template === id}"><span class="template-thumb template-thumb--${id}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>${esc(t.label)}</strong><small>${esc(t.desc)}</small></button>`
+          `<button type="button" class="template-card" data-template="${id}" aria-pressed="${
+            state.receipt.template === id
+          }"><span class="template-thumb template-thumb--${id}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>${esc(
+            t.label
+          )}</strong><small>${esc(t.desc)}</small></button>`
       )
       .join('');
   }
@@ -892,9 +1071,13 @@
   }
 
   function renderDesignerPreview() {
-    $('#designer-preview').innerHTML = Receipt.render(sampleTxn(), state.receipt, {
-      editable: true,
-    });
+    $('#designer-preview').innerHTML = Receipt.render(
+      sampleTxn(),
+      state.receipt,
+      {
+        editable: true,
+      }
+    );
   }
 
   function processLogo(file) {
@@ -930,17 +1113,35 @@
       const el = e.target;
       if (!el.name || !(el.name in state.receipt)) return;
       state.receipt[el.name] =
-        el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
+        el.type === 'checkbox'
+          ? el.checked
+          : el.type === 'range'
+          ? Number(el.value)
+          : el.value;
       updateOutputs();
       renderDesignerPreview();
       persistReceipt();
     });
 
+    const setPadding = (value) => {
+      state.receipt.padX = value;
+      state.receipt.padY = value;
+      updateOutputs();
+      renderDesignerPreview();
+      persistReceipt();
+    };
+    $('#padding-none').addEventListener('click', () => setPadding(0));
+    $('#padding-default').addEventListener('click', () => setPadding(null));
+
     $('#template-picker').addEventListener('click', (e) => {
       const card = e.target.closest('[data-template]');
       if (!card) return;
       const id = card.dataset.template;
-      Object.assign(state.receipt, { template: id }, Receipt.TEMPLATES[id].preset);
+      Object.assign(
+        state.receipt,
+        { template: id },
+        Receipt.TEMPLATES[id].preset
+      );
       fillDesignerForm();
       renderTemplatePicker();
       renderDesignerPreview();
@@ -963,7 +1164,10 @@
     preview.addEventListener('keydown', (e) => {
       const el = e.target.closest('[data-field]');
       if (!el) return;
-      if (e.key === 'Escape' || (e.key === 'Enter' && SINGLE_LINE_FIELDS.has(el.dataset.field))) {
+      if (
+        e.key === 'Escape' ||
+        (e.key === 'Enter' && SINGLE_LINE_FIELDS.has(el.dataset.field))
+      ) {
         e.preventDefault();
         el.blur();
       }
@@ -1005,13 +1209,19 @@
         { okLabel: 'Reset', danger: false }
       );
       if (!ok) return;
-      const keep = Object.fromEntries(Receipt.BUSINESS_KEYS.map((k) => [k, state.receipt[k]]));
+      const keep = Object.fromEntries(
+        Receipt.BUSINESS_KEYS.map((k) => [k, state.receipt[k]])
+      );
       state.receipt = { ...Receipt.DEFAULTS, ...keep };
       renderDesigner();
       persistReceipt();
     });
-    $('#designer-print').addEventListener('click', () => printReceipt(sampleTxn()));
-    $('#designer-image').addEventListener('click', () => saveReceiptImage(sampleTxn()));
+    $('#designer-print').addEventListener('click', () =>
+      printReceipt(sampleTxn())
+    );
+    $('#designer-image').addEventListener('click', () =>
+      saveReceiptImage(sampleTxn())
+    );
   }
 
   /* ========================================
@@ -1021,7 +1231,9 @@
     const q = $('#txn-search').value.trim().toLowerCase();
     const fromVal = $('#txn-from').value;
     const toVal = $('#txn-to').value;
-    const from = fromVal ? new Date(`${fromVal}T00:00:00`).getTime() : -Infinity;
+    const from = fromVal
+      ? new Date(`${fromVal}T00:00:00`).getTime()
+      : -Infinity;
     const to = toVal ? new Date(`${toVal}T23:59:59.999`).getTime() : Infinity;
     const method = $('#txn-method').value;
     return state.transactions.filter(
@@ -1038,31 +1250,43 @@
 
   function syncBadge(t) {
     if (t.syncedAt) return '<span class="badge ok">Synced</span>';
-    return state.sync.url ? '<span class="badge pending">Pending</span>' : '<span class="muted">—</span>';
+    return state.sync.url
+      ? '<span class="badge pending">Pending</span>'
+      : '<span class="muted">—</span>';
   }
 
   function renderTransactions() {
     const list = filteredTransactions();
     const revenue = list.reduce((s, t) => s + t.total, 0);
-    $('#txn-summary').textContent = `${list.length} sale${list.length === 1 ? '' : 's'} · ${money(revenue)}`;
+    $('#txn-summary').textContent = `${list.length} sale${
+      list.length === 1 ? '' : 's'
+    } · ${money(revenue)}`;
     $('#txn-rows').innerHTML = list.length
       ? list
           .slice(0, MAX_ROWS)
           .map((t) => {
-            const names = t.items.map((i) => `${fmtQty(i.qty)}× ${i.name}`).join(', ');
+            const names = t.items
+              .map((i) => `${fmtQty(i.qty)}× ${i.name}`)
+              .join(', ');
             return `<tr data-id="${esc(t.id)}">
               <td class="mono">${esc(t.number)}</td>
               <td class="nowrap">${esc(fmtDateTime(t.createdAt))}</td>
               <td>${esc(t.customer || '—')}</td>
               <td class="truncate" title="${esc(names)}">${esc(names)}</td>
-              <td>${esc(PAYMENT_LABELS[t.paymentMethod] || t.paymentMethod)}</td>
+              <td>${esc(
+                PAYMENT_LABELS[t.paymentMethod] || t.paymentMethod
+              )}</td>
               <td class="num">${esc(money(t.total))}</td>
               <td>${syncBadge(t)}</td>
               <td class="actions"><button type="button" class="btn-link" data-action="view">View</button><button type="button" class="btn-link" data-action="print">Print</button><button type="button" class="btn-link danger" data-action="void">Void</button></td>
             </tr>`;
           })
           .join('')
-      : `<tr><td colspan="8" class="empty-cell">${state.transactions.length ? 'No transactions match these filters.' : 'No sales yet. Completed sales from the Register appear here.'}</td></tr>`;
+      : `<tr><td colspan="8" class="empty-cell">${
+          state.transactions.length
+            ? 'No transactions match these filters.'
+            : 'No sales yet. Completed sales from the Register appear here.'
+        }</td></tr>`;
     $('#txn-more').textContent =
       list.length > MAX_ROWS
         ? `Showing the latest ${MAX_ROWS} of ${list.length}. Exports include all matching sales.`
@@ -1075,6 +1299,7 @@
     'Customer',
     'Line items',
     'Units',
+    'Items',
     'Subtotal',
     'Discount',
     'Tax mode',
@@ -1099,12 +1324,24 @@
     'Transaction ID',
   ];
 
+  // "2 x Latte @ 145 [SKU]; 1 x Bread @ 65" — parsed back by parseItemsText on import.
+  const itemsText = (items) =>
+    items
+      .map(
+        (i) =>
+          `${i.qty} x ${i.name} @ ${toDecimal(i.price)}${
+            i.sku ? ` [${i.sku}]` : ''
+          }`
+      )
+      .join('; ');
+
   const summaryRow = (t) => [
     t.number,
     isoLocal(t.createdAt),
     t.customer || '',
     t.items.length,
     round3(t.items.reduce((s, i) => s + i.qty, 0)),
+    itemsText(t.items),
     toDecimal(t.subtotal),
     toDecimal(t.discount),
     t.taxMode,
@@ -1158,42 +1395,353 @@
     toast(`Exported ${list.length} sale${list.length === 1 ? '' : 's'}`);
   }
 
+  /* ---------- CSV import (reads both export layouts) ---------- */
+  const norm = (s) =>
+    String(s ?? '')
+      .trim()
+      .toLowerCase();
+  const unguard = (s) => (/^'[=+\-@\t\r]/.test(s) ? s.slice(1) : s);
+  const csvNum = (v) => {
+    const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g, ''));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const csvCents = (v) => Math.round(csvNum(v) * 100);
+
+  function parseCsvDate(v) {
+    const m = String(v)
+      .trim()
+      .match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m)
+      return new Date(
+        +m[1],
+        m[2] - 1,
+        +m[3],
+        +m[4],
+        +m[5],
+        +(m[6] || 0)
+      ).getTime();
+    const t = Date.parse(v);
+    return Number.isFinite(t) ? t : null;
+  }
+
+  const paymentKey = (v) =>
+    Object.keys(PAYMENT_LABELS).find(
+      (k) => k === norm(v) || norm(PAYMENT_LABELS[k]) === norm(v)
+    ) || 'other';
+
+  function parseItemsText(text) {
+    if (!text) return [];
+    return text
+      .split(/;\s*(?=-?\d+(?:\.\d+)?\s*x\s)/)
+      .map((part) =>
+        part
+          .trim()
+          .match(
+            /^(-?\d+(?:\.\d+)?)\s*x\s+(.+?)\s+@\s+(-?[\d.,]+)(?:\s+\[([^\]]*)\])?$/
+          )
+      )
+      .filter(Boolean)
+      .map(([, qty, name, price, sku]) => ({
+        name: unguard(name),
+        sku: sku || '',
+        price: csvCents(price),
+        qty: round3(csvNum(qty) || 1),
+      }));
+  }
+
+  // Older per-sale exports have no item names, only counts; keep the receipt balanced.
+  function placeholderItems(subtotal, units) {
+    const divisible =
+      Number.isInteger(units) && units > 0 && subtotal % units === 0;
+    return [
+      {
+        name: `Items not in file (${fmtQty(units || 1)} unit${
+          units === 1 ? '' : 's'
+        })`,
+        sku: '',
+        price: divisible ? subtotal / units : subtotal,
+        qty: divisible ? units : 1,
+        placeholder: true,
+      },
+    ];
+  }
+
+  function readCsvTable(text) {
+    const rows = Exporter.parseCsv(text);
+    if (rows.length < 2) throw new Error('no data rows');
+    const header = rows[0].map(norm);
+    const idx = (name) => header.indexOf(norm(name));
+    const get = (row, name) => {
+      const i = idx(name);
+      return i < 0 ? '' : unguard((row[i] ?? '').trim());
+    };
+    let kind = null;
+    if (idx('Item') >= 0 && idx('Unit price') >= 0) kind = 'items';
+    else if (idx('Subtotal') >= 0 && idx('Total') >= 0) kind = 'summary';
+    if (!kind || idx('Receipt #') < 0 || idx('Date') < 0) {
+      throw new Error(
+        'unrecognised columns — use a CSV exported from Transactions'
+      );
+    }
+    return { kind, rows: rows.slice(1), get };
+  }
+
+  function inferDiscount(subtotal, discount) {
+    if (!discount || !subtotal)
+      return { discountType: 'percent', discountValue: 0 };
+    const pct = Math.round((discount * 10000) / subtotal) / 100;
+    return Number.isInteger(pct) &&
+      Math.round((subtotal * pct) / 100) === discount
+      ? { discountType: 'percent', discountValue: pct }
+      : { discountType: 'fixed', discountValue: toDecimal(discount) };
+  }
+
+  function buildImportedTransactions(tables) {
+    const groups = new Map();
+    let invalid = 0;
+    for (const { kind, rows, get } of tables) {
+      for (const row of rows) {
+        const number = get(row, 'Receipt #');
+        const createdAt = parseCsvDate(get(row, 'Date'));
+        if (!number || createdAt == null) {
+          invalid++;
+          continue;
+        }
+        const id = get(row, 'Transaction ID');
+        const key = id || `${number}|${createdAt}`;
+        if (!groups.has(key))
+          groups.set(key, {
+            id: id || uid(),
+            number,
+            createdAt,
+            summary: null,
+            items: [],
+          });
+        const g = groups.get(key);
+        if (kind === 'summary') {
+          g.summary = {
+            customer: get(row, 'Customer'),
+            subtotal: csvCents(get(row, 'Subtotal')),
+            discount: csvCents(get(row, 'Discount')),
+            taxMode: norm(get(row, 'Tax mode')),
+            taxRate: csvNum(get(row, 'Tax rate %')),
+            tax: csvCents(get(row, 'Tax')),
+            total: csvCents(get(row, 'Total')),
+            payment: paymentKey(get(row, 'Payment')),
+            tendered: csvCents(get(row, 'Tendered')),
+            change: csvCents(get(row, 'Change')),
+            currency: get(row, 'Currency').toUpperCase(),
+            items: parseItemsText(get(row, 'Items')),
+            units: csvNum(get(row, 'Units')),
+          };
+        } else {
+          g.items.push({
+            name: get(row, 'Item') || 'Item',
+            sku: get(row, 'SKU'),
+            price: csvCents(get(row, 'Unit price')),
+            qty: round3(csvNum(get(row, 'Qty')) || 1),
+            payment: get(row, 'Payment'),
+          });
+        }
+      }
+    }
+
+    const bySku = new Map(
+      state.products
+        .filter((p) => p.sku)
+        .map((p) => [p.sku.toLowerCase(), p.id])
+    );
+    const txns = [...groups.values()].map((g) => {
+      const s = g.summary;
+      let source = g.items.length ? g.items : s?.items || [];
+      if (!source.length && s) source = placeholderItems(s.subtotal, s.units);
+      const items = source.map(({ name, sku, price, qty, placeholder }) => ({
+        productId:
+          (!placeholder && sku && bySku.get(sku.toLowerCase())) || null,
+        name,
+        sku,
+        price,
+        qty,
+        ...(placeholder && { placeholder: true }),
+      }));
+      const itemsTotal = items.reduce((s, i) => s + lineTotal(i), 0);
+      const subtotal = s ? s.subtotal : itemsTotal;
+      const total = s ? s.total : itemsTotal;
+      const tendered = s ? s.tendered || total : total;
+      return {
+        id: g.id,
+        number: g.number,
+        createdAt: g.createdAt,
+        customer: s?.customer || '',
+        items,
+        subtotal,
+        discount: s ? s.discount : 0,
+        ...inferDiscount(subtotal, s ? s.discount : 0),
+        taxMode:
+          s && ['none', 'exclusive', 'inclusive'].includes(s.taxMode)
+            ? s.taxMode
+            : 'none',
+        taxRate: s ? s.taxRate : 0,
+        taxLabel: state.general.taxLabel,
+        tax: s ? s.tax : 0,
+        total,
+        paymentMethod: s ? s.payment : paymentKey(g.items[0]?.payment),
+        tendered,
+        change: s ? s.change : tendered - total,
+        currency: s?.currency || state.general.currency,
+        syncedAt: null,
+      };
+    });
+    return { txns, invalid };
+  }
+
+  async function importCsvFiles(files) {
+    const tables = [];
+    for (const file of files) {
+      try {
+        tables.push(readCsvTable(await file.text()));
+      } catch (err) {
+        toast(`${file.name}: ${err.message}`, 'error');
+        return;
+      }
+    }
+    const { txns, invalid } = buildImportedTransactions(tables);
+    const known = new Set(state.transactions.map((t) => t.id));
+    const fresh = txns.filter((t) => !known.has(t.id));
+    const dupes = txns.length - fresh.length;
+    if (!fresh.length) {
+      toast(
+        dupes
+          ? `All ${dupes} sales are already in your records`
+          : 'No sales found in the file',
+        'warn'
+      );
+      return;
+    }
+
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const noItems = fresh.filter((t) =>
+      t.items.some((i) => i.placeholder)
+    ).length;
+    const noTotals = tables.every((t) => t.kind === 'items');
+    const notes = [`Import ${plural(fresh.length, 'sale')}?`];
+    if (dupes)
+      notes.push(`${plural(dupes, 'sale')} already exist and will be skipped.`);
+    if (invalid)
+      notes.push(
+        `${plural(
+          invalid,
+          'row'
+        )} with a missing receipt # or unreadable date will be ignored.`
+      );
+    if (noItems)
+      notes.push(
+        `${plural(
+          noItems,
+          'sale'
+        )} have no item names in this file (it was exported before item detail was added), so each gets one "Items not in file" line with the correct total. To keep real items, also select the per-item CSV from the same export.`
+      );
+    if (noTotals)
+      notes.push(
+        'Discounts and tax are not in the per-item CSV — select the per-sale CSV too for exact totals.'
+      );
+    notes.push('Stock levels are not changed.');
+    if (
+      !(await confirmDialog(notes.join(' '), {
+        okLabel: 'Import',
+        danger: false,
+      }))
+    )
+      return;
+
+    const prefix = state.general.receiptPrefix;
+    let nextNumber = state.general.nextNumber;
+    for (const t of fresh) {
+      const rest = t.number.startsWith(prefix)
+        ? t.number.slice(prefix.length)
+        : '';
+      if (/^\d+$/.test(rest))
+        nextNumber = Math.max(nextNumber, parseInt(rest, 10) + 1);
+    }
+    const general = { ...state.general, nextNumber };
+    try {
+      await DB.bulkPut('transactions', fresh);
+      if (nextNumber !== state.general.nextNumber)
+        await DB.put('settings', general, 'general');
+    } catch (err) {
+      toast(`Import failed: ${err.message}`, 'error');
+      return;
+    }
+    state.general = general;
+    state.transactions = [...state.transactions, ...fresh].sort(
+      (a, b) => b.createdAt - a.createdAt
+    );
+    renderTransactions();
+    renderSyncStatus();
+    toast(`Imported ${plural(fresh.length, 'sale')}`);
+  }
+
+  // Stock is restored on void, so a sale must never be voided twice.
+  const voiding = new Set();
+
   function bindTransactions() {
+    const importInput = $('#import-csv-file');
+    $('#import-csv').addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', () => {
+      const files = [...importInput.files];
+      importInput.value = '';
+      if (files.length) importCsvFiles(files);
+    });
+
     ['#txn-search', '#txn-from', '#txn-to', '#txn-method'].forEach((sel) =>
       $(sel).addEventListener('input', renderTransactions)
     );
     $('#txn-reset').addEventListener('click', () => {
-      ['#txn-search', '#txn-from', '#txn-to', '#txn-method'].forEach((sel) => ($(sel).value = ''));
+      ['#txn-search', '#txn-from', '#txn-to', '#txn-method'].forEach(
+        (sel) => ($(sel).value = '')
+      );
       renderTransactions();
     });
     $('#export-csv').addEventListener('click', () => exportTransactions('csv'));
-    $('#export-xlsx').addEventListener('click', () => exportTransactions('xlsx'));
+    $('#export-xlsx').addEventListener('click', () =>
+      exportTransactions('xlsx')
+    );
 
     $('#txn-rows').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
-      const txn = state.transactions.find((t) => t.id === btn.closest('tr').dataset.id);
+      const txn = state.transactions.find(
+        (t) => t.id === btn.closest('tr').dataset.id
+      );
       if (!txn) return;
       const action = btn.dataset.action;
       if (action === 'view') return showReceipt(txn);
       if (action === 'print') return printReceipt(txn);
 
-      const note = txn.syncedAt ? ' It has already been sent to Google Sheets and will remain there.' : '';
+      if (voiding.has(txn.id)) return;
+      const note = txn.syncedAt
+        ? ' It has already been sent to Google Sheets and will remain there.'
+        : '';
       const ok = await confirmDialog(
         `Void receipt ${txn.number}? It will be removed from records and tracked stock will be restored.${note}`,
         { okLabel: 'Void sale' }
       );
-      if (!ok) return;
+      if (!ok || voiding.has(txn.id) || !state.transactions.includes(txn))
+        return;
+      voiding.add(txn.id);
       try {
         await DB.voidSale(txn);
       } catch (err) {
         toast(`Could not void sale: ${err.message}`, 'error');
         return;
+      } finally {
+        voiding.delete(txn.id);
       }
       state.transactions = state.transactions.filter((t) => t.id !== txn.id);
       for (const item of txn.items) {
         const p = state.products.find((x) => x.id === item.productId);
-        if (p && typeof p.stock === 'number') p.stock = round3(p.stock + item.qty);
+        if (p && typeof p.stock === 'number')
+          p.stock = round3(p.stock + item.qty);
       }
       renderTransactions();
       renderSyncStatus();
@@ -1207,12 +1755,19 @@
   function reportRange() {
     const range = $('#report-range').value;
     const today = startOfDay();
-    if (range === 'today') return { from: today, bucket: 'hour', caption: 'by hour' };
-    if (range === '7d') return { from: addDays(today, -6), bucket: 'day', caption: 'by day' };
-    if (range === '30d') return { from: addDays(today, -29), bucket: 'day', caption: 'by day' };
+    if (range === 'today')
+      return { from: today, bucket: 'hour', caption: 'by hour' };
+    if (range === '7d')
+      return { from: addDays(today, -6), bucket: 'day', caption: 'by day' };
+    if (range === '30d')
+      return { from: addDays(today, -29), bucket: 'day', caption: 'by day' };
     if (range === 'month') {
       const d = new Date();
-      return { from: new Date(d.getFullYear(), d.getMonth(), 1).getTime(), bucket: 'day', caption: 'by day' };
+      return {
+        from: new Date(d.getFullYear(), d.getMonth(), 1).getTime(),
+        bucket: 'day',
+        caption: 'by day',
+      };
     }
     const oldest = state.transactions.length
       ? startOfDay(state.transactions[state.transactions.length - 1].createdAt)
@@ -1236,22 +1791,43 @@
     const now = new Date();
     if (bucket === 'hour') {
       for (let h = 0; h < 24; h++) {
-        buckets.set(String(h), { label: `${pad(h)}:00`, short: `${pad(h)}h`, value: 0 });
+        buckets.set(String(h), {
+          label: `${pad(h)}:00`,
+          short: `${pad(h)}h`,
+          value: 0,
+        });
       }
     } else if (bucket === 'day') {
       for (let d = new Date(from); d <= now; d.setDate(d.getDate() + 1)) {
         buckets.set(dayKey(d), {
-          label: d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }),
-          short: d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          label: d.toLocaleDateString(undefined, {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+          }),
+          short: d.toLocaleDateString(undefined, {
+            month: 'short',
+            day: 'numeric',
+          }),
           value: 0,
         });
       }
     } else {
       const start = new Date(from);
-      for (let d = new Date(start.getFullYear(), start.getMonth(), 1); d <= now; d.setMonth(d.getMonth() + 1)) {
+      for (
+        let d = new Date(start.getFullYear(), start.getMonth(), 1);
+        d <= now;
+        d.setMonth(d.getMonth() + 1)
+      ) {
         buckets.set(monthKey(d), {
-          label: d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
-          short: d.toLocaleDateString(undefined, { month: 'short', year: '2-digit' }),
+          label: d.toLocaleDateString(undefined, {
+            month: 'long',
+            year: 'numeric',
+          }),
+          short: d.toLocaleDateString(undefined, {
+            month: 'short',
+            year: '2-digit',
+          }),
           value: 0,
         });
       }
@@ -1265,7 +1841,14 @@
     el.innerHTML = `<div class="bars">${data
       .map(
         (d, i) =>
-          `<div class="bar-col" title="${esc(d.label)}: ${esc(money(d.value))}"><div class="bar-track"><div class="bar" style="height:${((d.value / max) * 100).toFixed(1)}%"></div></div><span class="bar-label">${i % every === 0 ? esc(d.short) : ''}</span></div>`
+          `<div class="bar-col" title="${esc(d.label)}: ${esc(
+            money(d.value)
+          )}"><div class="bar-track"><div class="bar" style="height:${(
+            (d.value / max) *
+            100
+          ).toFixed(1)}%"></div></div><span class="bar-label">${
+            i % every === 0 ? esc(d.short) : ''
+          }</span></div>`
       )
       .join('')}</div>`;
   }
@@ -1278,16 +1861,32 @@
     const revenue = sum(list, (t) => t.total);
     const units = sum(list, (t) => sum(t.items, (i) => i.qty));
     const todayStart = startOfDay();
-    const todayList = state.transactions.filter((t) => t.createdAt >= todayStart);
+    const todayList = state.transactions.filter(
+      (t) => t.createdAt >= todayStart
+    );
 
     const kpi = (label, value, sub = '', cls = '') =>
-      `<div class="kpi ${cls}"><span>${esc(label)}</span><strong>${esc(value)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+      `<div class="kpi ${cls}"><span>${esc(label)}</span><strong>${esc(
+        value
+      )}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
     const sales = (n) => `${n} sale${n === 1 ? '' : 's'}`;
     $('#kpis').innerHTML = [
-      kpi('Today', money(sum(todayList, (t) => t.total)), sales(todayList.length), 'highlight'),
-      kpi('All-time revenue', money(sum(state.transactions, (t) => t.total)), sales(state.transactions.length)),
+      kpi(
+        'Today',
+        money(sum(todayList, (t) => t.total)),
+        sales(todayList.length),
+        'highlight'
+      ),
+      kpi(
+        'All-time revenue',
+        money(sum(state.transactions, (t) => t.total)),
+        sales(state.transactions.length)
+      ),
       kpi('Range revenue', money(revenue), sales(list.length)),
-      kpi('Average sale', money(list.length ? Math.round(revenue / list.length) : 0)),
+      kpi(
+        'Average sale',
+        money(list.length ? Math.round(revenue / list.length) : 0)
+      ),
       kpi('Units sold', fmtQty(round3(units))),
       kpi('Tax collected', money(sum(list, (t) => t.tax))),
       kpi('Discounts given', money(sum(list, (t) => t.discount))),
@@ -1304,6 +1903,7 @@
     const items = new Map();
     for (const t of list) {
       for (const i of t.items) {
+        if (i.placeholder) continue;
         const key = i.productId || `custom:${i.name.toLowerCase()}`;
         const entry = items.get(key) || { name: i.name, qty: 0, revenue: 0 };
         entry.qty += i.qty;
@@ -1311,12 +1911,24 @@
         items.set(key, entry);
       }
     }
-    const top = [...items.values()].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue).slice(0, 10);
+    const top = [...items.values()]
+      .sort((a, b) => b.qty - a.qty || b.revenue - a.revenue)
+      .slice(0, 10);
     $('#top-items').innerHTML = top.length
       ? top
           .map((it, idx) => {
             const share = units ? (it.qty / units) * 100 : 0;
-            return `<tr><td class="muted">${idx + 1}</td><td>${esc(it.name)}</td><td class="num">${fmtQty(round3(it.qty))}</td><td class="num">${esc(money(it.revenue))}</td><td><div class="share"><i style="width:${share.toFixed(1)}%"></i></div><small class="muted">${share.toFixed(1)}%</small></td></tr>`;
+            return `<tr><td class="muted">${idx + 1}</td><td>${esc(
+              it.name
+            )}</td><td class="num">${fmtQty(
+              round3(it.qty)
+            )}</td><td class="num">${esc(
+              money(it.revenue)
+            )}</td><td><div class="share"><i style="width:${share.toFixed(
+              1
+            )}%"></i></div><small class="muted">${share.toFixed(
+              1
+            )}%</small></td></tr>`;
           })
           .join('')
       : '<tr><td colspan="5" class="empty-cell">No sales in this period.</td></tr>';
@@ -1324,14 +1936,24 @@
     const methods = Object.keys(PAYMENT_LABELS)
       .map((m) => {
         const txns = list.filter((t) => t.paymentMethod === m);
-        return { label: PAYMENT_LABELS[m], count: txns.length, total: sum(txns, (t) => t.total) };
+        return {
+          label: PAYMENT_LABELS[m],
+          count: txns.length,
+          total: sum(txns, (t) => t.total),
+        };
       })
       .filter((m) => m.count);
     $('#payment-breakdown').innerHTML = methods.length
       ? methods
           .map((m) => {
             const share = revenue ? (m.total / revenue) * 100 : 0;
-            return `<div class="breakdown-row"><div class="breakdown-head"><span>${esc(m.label)} <small class="muted">· ${m.count}</small></span><strong>${esc(money(m.total))}</strong></div><div class="share"><i style="width:${share.toFixed(1)}%"></i></div></div>`;
+            return `<div class="breakdown-row"><div class="breakdown-head"><span>${esc(
+              m.label
+            )} <small class="muted">· ${m.count}</small></span><strong>${esc(
+              money(m.total)
+            )}</strong></div><div class="share"><i style="width:${share.toFixed(
+              1
+            )}%"></i></div></div>`;
           })
           .join('')
       : '<p class="muted">No sales in this period.</p>';
@@ -1465,15 +2087,26 @@ function json_(obj) {
     try {
       for (let i = 0; i < pending.length; i += 50) {
         const batch = pending.slice(i, i + 50);
-        await postToWebhook({ type: 'sales', sentAt: new Date().toISOString(), transactions: batch.map(sheetPayload) });
+        await postToWebhook({
+          type: 'sales',
+          sentAt: new Date().toISOString(),
+          transactions: batch.map(sheetPayload),
+        });
         const now = Date.now();
         batch.forEach((t) => (t.syncedAt = now));
         await DB.bulkPut('transactions', batch);
         sent += batch.length;
       }
-      if (!silent) toast(`Sent ${sent} sale${sent === 1 ? '' : 's'} to Google Sheets`);
+      if (!silent)
+        toast(`Sent ${sent} sale${sent === 1 ? '' : 's'} to Google Sheets`);
     } catch (err) {
-      if (!silent) toast(`Sync failed${sent ? ` after ${sent} sales` : ''} — will retry. ${err.message}`, 'error');
+      if (!silent)
+        toast(
+          `Sync failed${sent ? ` after ${sent} sales` : ''} — will retry. ${
+            err.message
+          }`,
+          'error'
+        );
     } finally {
       syncing = false;
       renderSyncStatus();
@@ -1509,9 +2142,17 @@ function json_(obj) {
   function renderSyncBadge() {
     const pending = state.transactions.filter((t) => !t.syncedAt).length;
     const badge = $('#sync-badge');
-    badge.textContent = !state.sync.url ? 'Not connected' : pending ? `${pending} pending` : 'Up to date';
-    badge.className = `badge ${!state.sync.url ? '' : pending ? 'pending' : 'ok'}`;
-    $('#sync-now').textContent = pending ? `Sync pending (${pending})` : 'Sync pending';
+    badge.textContent = !state.sync.url
+      ? 'Not connected'
+      : pending
+      ? `${pending} pending`
+      : 'Up to date';
+    badge.className = `badge ${
+      !state.sync.url ? '' : pending ? 'pending' : 'ok'
+    }`;
+    $('#sync-now').textContent = pending
+      ? `Sync pending (${pending})`
+      : 'Sync pending';
   }
 
   /* ========================================
@@ -1535,7 +2176,13 @@ function json_(obj) {
         navigator.storage.estimate(),
         navigator.storage.persisted ? navigator.storage.persisted() : false,
       ]);
-      info.textContent = `${state.products.length} products · ${state.transactions.length} sales · ${(usage / 1024 / 1024).toFixed(2)} MB used · ${persisted ? 'Persistent storage granted' : 'Browser may clear data under storage pressure — keep backups'}`;
+      info.textContent = `${state.products.length} products · ${
+        state.transactions.length
+      } sales · ${(usage / 1024 / 1024).toFixed(2)} MB used · ${
+        persisted
+          ? 'Persistent storage granted'
+          : 'Browser may clear data under storage pressure — keep backups'
+      }`;
     }
   }
 
@@ -1645,9 +2292,17 @@ function json_(obj) {
         exportedAt: new Date().toISOString(),
         products: state.products,
         transactions: state.transactions,
-        settings: { general: state.general, receipt: state.receipt, sync: state.sync },
+        settings: {
+          general: state.general,
+          receipt: state.receipt,
+          sync: state.sync,
+        },
       };
-      download(JSON.stringify(backup, null, 2), `pocket-pos-backup-${dayKey(Date.now())}.json`, 'application/json');
+      download(
+        JSON.stringify(backup, null, 2),
+        `pocket-pos-backup-${dayKey(Date.now())}.json`,
+        'application/json'
+      );
     });
 
     const backupFile = $('#backup-file');
@@ -1659,7 +2314,11 @@ function json_(obj) {
       let data;
       try {
         data = JSON.parse(await file.text());
-        if (data.app !== 'pocket-pos' || !Array.isArray(data.products) || !Array.isArray(data.transactions)) {
+        if (
+          data.app !== 'pocket-pos' ||
+          !Array.isArray(data.products) ||
+          !Array.isArray(data.transactions)
+        ) {
           throw new Error('Not a Pocket POS backup');
         }
       } catch (err) {
@@ -1720,13 +2379,17 @@ function json_(obj) {
     if (dark) document.documentElement.dataset.theme = 'dark';
     else delete document.documentElement.dataset.theme;
     $('meta[name="theme-color"]').content = dark ? '#0a0a0f' : '#ffffff';
-    $('#theme-toggle').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    $('#theme-toggle').setAttribute(
+      'aria-label',
+      dark ? 'Switch to light mode' : 'Switch to dark mode'
+    );
   }
 
   function bindTheme() {
     applyTheme(document.documentElement.dataset.theme);
     $('#theme-toggle').addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      const next =
+        document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       applyTheme(next);
       try {
         localStorage.setItem(THEME_KEY, next);

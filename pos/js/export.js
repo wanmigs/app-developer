@@ -15,6 +15,45 @@ const Exporter = (() => {
     return '\ufeff' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
   }
 
+  /** RFC 4180 parser. Detects ";" delimiters, which Excel uses in some locales. */
+  function parseCsv(text) {
+    text = text.replace(/^\ufeff/, '');
+    const firstLine = text.slice(0, text.search(/\r?\n|$/));
+    const delim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
+    const rows = [];
+    let row = [];
+    let field = '';
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c !== '"') field += c;
+        else if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else quoted = false;
+      } else if (c === '"') {
+        quoted = true;
+      } else if (c === delim) {
+        row.push(field);
+        field = '';
+      } else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += c;
+      }
+    }
+    if (field !== '' || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows.filter((r) => r.some((v) => v.trim() !== ''));
+  }
+
   const escXml = (v) =>
     String(v)
       .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
@@ -149,5 +188,5 @@ const Exporter = (() => {
     return new Blob([...parts, ...central, end]);
   }
 
-  return { csv, xlsx };
+  return { csv, parseCsv, xlsx };
 })();
