@@ -1,4 +1,4 @@
-const CACHE = 'pocket-pos-v11';
+const CACHE = 'pocket-pos-v12';
 const SHELL = [
   './',
   './index.html',

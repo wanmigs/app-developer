@@ -1762,6 +1762,129 @@ dialog::backdrop {
 /* ========================================
    Print
    ======================================== */
+/* ========================================
+   Printlet integration guide
+   ======================================== */
+.guide {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.guide-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.guide-toc {
+  position: sticky;
+  top: calc(var(--topbar-h) + 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.guide-toc .chip {
+  text-align: left;
+  background: none;
+  border-color: transparent;
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+}
+.guide-toc .chip:hover {
+  background: var(--surface);
+}
+.guide-body,
+.guide-section,
+.guide-code {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.guide-body {
+  gap: 20px;
+}
+.guide-code {
+  gap: 6px;
+}
+.guide-section {
+  padding: 24px;
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+.guide-section h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.guide-section h3 {
+  font-size: 1rem;
+  margin-top: 6px;
+}
+.guide-section p,
+.guide-section ul,
+.guide-section ol {
+  margin: 0;
+  line-height: 1.65;
+}
+.guide-section ul,
+.guide-section ol {
+  padding-left: 22px;
+}
+.guide-section li + li {
+  margin-top: 6px;
+}
+.guide-section code {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-size: 0.85em;
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 1px 5px;
+  overflow-wrap: anywhere;
+}
+.guide-code pre.code {
+  font-size: 0.8rem;
+  font-variant-ligatures: none;
+  max-height: 480px;
+}
+.guide-section .table td {
+  vertical-align: top;
+}
+.guide-section .table td:first-child {
+  min-width: 130px;
+}
+.guide-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.guide-step {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+}
+.guide-step span {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--primary-2);
+}
+.guide-step h3 {
+  margin: 4px 0 6px;
+}
+.guide-step p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.guide-note {
+  background: var(--glow);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--r-sm);
+  padding: 12px 16px;
+}
+.guide-note.warn {
+  background: rgba(251, 191, 36, 0.12);
+  border-left-color: var(--warn);
+}
+
 #print-area {
   position: absolute;
   left: -10000px;
@@ -1841,6 +1964,37 @@ dialog::backdrop {
   }
   .settings-grid {
     grid-template-columns: 1fr;
+  }
+  .guide-layout,
+  .guide-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-toc {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .guide-toc .chip {
+    background: var(--card);
+    border-color: var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+  }
+  .guide-section {
+    padding: 16px;
+  }
+  .guide-section .table th,
+  .guide-section .table td {
+    padding: 8px 4px;
+    min-width: 0;
+    white-space: normal;
+  }
+  .guide-section .table {
+    font-size: 0.82rem;
+  }
+  .guide-section .table th {
+    letter-spacing: 0;
   }
 }
 

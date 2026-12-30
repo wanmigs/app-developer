@@ -99,6 +99,7 @@
     transactions: () => renderTransactions(),
     reports: () => renderReports(),
     settings: () => renderSettings(),
+    guide: () => renderGuide(),
   };
 
   function route() {
@@ -2370,6 +2371,44 @@ function json_(obj) {
   }
 
   /* ========================================
+     Printlet integration guide
+     ======================================== */
+  function renderGuide() {
+    const inPrintlet = Boolean(window.ReactNativeWebView);
+    const status = $('#guide-status');
+    status.textContent = inPrintlet ? 'Running in Printlet' : 'Running in a browser';
+    status.classList.toggle('ok', inPrintlet);
+    $('#guide-printer-settings').hidden = !inPrintlet;
+    // The tab bar scrolls sideways on phones; keep the active tab visible.
+    const tabs = $('.tabs');
+    const tab = $('.tabs a[data-view="guide"]');
+    tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - tabs.clientWidth + tab.offsetWidth;
+    window.scrollTo(0, 0);
+  }
+
+  function bindGuide() {
+    $('#guide').addEventListener('click', async (e) => {
+      // Hash links would be treated as routes, so jump between sections in script.
+      const jump = e.target.closest('[data-guide-jump]');
+      if (jump) {
+        document.getElementById(jump.dataset.guideJump).scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      const copy = e.target.closest('[data-copy-code]');
+      if (!copy) return;
+      try {
+        await navigator.clipboard.writeText($('pre', copy.closest('.guide-code')).textContent);
+        toast('Code copied');
+      } catch {
+        toast('Copy failed — select the code and copy manually', 'warn');
+      }
+    });
+    $('#guide-printer-settings').addEventListener('click', () =>
+      window.ReactNativeWebView?.postMessage(JSON.stringify({ action: 'open-printer-setting' }))
+    );
+  }
+
+  /* ========================================
      Theme
      ======================================== */
   const THEME_KEY = 'pocket-pos-theme';
@@ -2414,6 +2453,7 @@ function json_(obj) {
     bindTransactions();
     bindReports();
     bindSettings();
+    bindGuide();
     bindDialogs();
     window.addEventListener('hashchange', route);
     route();
